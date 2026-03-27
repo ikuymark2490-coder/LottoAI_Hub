@@ -5,1511 +5,848 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>สลาก × AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet">
-
   <style>
-    /* ============================================================
-       DESIGN TOKENS
-    ============================================================ */
-    :root {
-      --bg:           #f3f3f1;
-      --bg-alt:       #eaeae8;
-      --surface:      #ffffff;
-      --border:       #e0e0de;
-      --border-sub:   #ebebea;
-      --text-1:       #0a0a0a;
-      --text-2:       #525252;
-      --text-3:       #979797;
-      --black:        #0a0a0a;
-      --white:        #ffffff;
-      --sh1: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
-      --sh2: 0 3px 10px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
-      --sh3: 0 8px 24px rgba(0,0,0,0.09), 0 2px 6px rgba(0,0,0,0.04);
-      --r-sm: 8px;
-      --r-md: 12px;
-      --r-lg: 16px;
-      --r-xl: 22px;
-      --t: 0.16s cubic-bezier(0.4,0,0.2,1);
-      --font:  'Sarabun', -apple-system, sans-serif;
-      --serif: 'Noto Serif Thai', serif;
-    }
-
-    /* ============================================================
-       RESET
-    ============================================================ */
-    *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
-    html { font-size: 16px; height: 100%; }
-    body {
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--text-1);
-      height: 100%;
-      -webkit-font-smoothing: antialiased;
-      overscroll-behavior: none;
-    }
-    button { cursor:pointer; border:none; background:none; font-family:inherit; font-size:inherit; }
-    input, textarea { font-family:inherit; font-size:inherit; }
-    a { text-decoration: none; color: inherit; }
-
-    /* ============================================================
-       APP SHELL
-    ============================================================ */
-    .app {
-      max-width: 480px;
-      margin: 0 auto;
-      min-height: 100dvh;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      background: var(--bg);
-    }
-
-    /* ============================================================
-       HEADER
-    ============================================================ */
-    .hdr {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(243,243,241,0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-sub);
-      padding: 12px 16px 0;
-    }
-    .hdr-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .logo {
-      font-family: var(--serif);
-      font-size: 19px;
-      font-weight: 700;
-      color: var(--text-1);
-      display: flex;
-      align-items: baseline;
-      gap: 1px;
-      letter-spacing: -0.3px;
-    }
-    .logo-x { color: var(--text-3); font-weight:400; margin: 0 3px; font-family: var(--font); font-size:15px; }
-    .logo-ai {
-      font-family: var(--font);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      background: var(--black);
-      color: var(--white);
-      padding: 2px 7px 3px;
-      border-radius: 5px;
-    }
-    .hdr-actions { display:flex; gap:6px; align-items:center; }
-    .icon-btn {
-      width: 34px; height: 34px;
-      border-radius: var(--r-sm);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      color: var(--text-2);
-      transition: var(--t);
-    }
-    .icon-btn:hover { background: var(--bg-alt); }
-    .icon-btn:active { transform: scale(0.94); }
-
-    /* ============================================================
-       TABS
-    ============================================================ */
-    .tabs {
-      display: flex;
-      gap: 2px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 10px;
-    }
-    .tabs::-webkit-scrollbar { display:none; }
-    .tab-btn {
-      flex: none;
-      padding: 7px 13px;
-      border-radius: var(--r-sm);
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-3);
-      transition: var(--t);
-      white-space: nowrap;
-    }
-    .tab-btn.active { background: var(--black); color: var(--white); }
-    .tab-btn:not(.active):hover { color: var(--text-1); background: var(--bg-alt); }
-
-    /* ============================================================
-       CONTENT
-    ============================================================ */
-    .content {
-      flex: 1;
-      padding: 14px 14px max(28px, env(safe-area-inset-bottom));
-      overflow-y: auto;
-    }
-    .content.chat-mode {
-      padding: 0 !important;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .tab-panel { display:none; }
-    .tab-panel.active { display: block; animation: fadeUp 0.18s ease; }
-    #panel-chat.active { display: flex; flex-direction: column; flex: 1; }
-
-    @keyframes fadeUp {
-      from { opacity:0; transform: translateY(5px); }
-      to   { opacity:1; transform: translateY(0);    }
-    }
-
-    /* ============================================================
-       CARDS
-    ============================================================ */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border-sub);
-      border-radius: var(--r-lg);
-      box-shadow: var(--sh1);
-      overflow: hidden;
-    }
-    .card + .card { margin-top: 10px; }
-
-    /* ============================================================
-       BADGE / DATE
-    ============================================================ */
-    .date-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 5px 13px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-2);
-      margin-bottom: 12px;
-      box-shadow: var(--sh1);
-    }
-    .status-dot {
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      background: var(--text-3);
-      flex-shrink: 0;
-    }
-    .status-dot.live {
-      background: #22c55e;
-      box-shadow: 0 0 0 0 rgba(34,197,94,0.4);
-      animation: pulseDot 2.2s infinite;
-    }
-    @keyframes pulseDot {
-      0%   { box-shadow: 0 0 0 0   rgba(34,197,94,0.4); }
-      70%  { box-shadow: 0 0 0 6px rgba(34,197,94,0);   }
-      100% { box-shadow: 0 0 0 0   rgba(34,197,94,0);   }
-    }
-
-    /* ============================================================
-       FIRST PRIZE HERO
-    ============================================================ */
-    .hero-prize {
-      background: var(--black);
-      color: var(--white);
-      border-radius: var(--r-lg);
-      padding: 22px 20px 20px;
-      margin-bottom: 12px;
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-prize::before {
-      content:'';
-      position:absolute;
-      top:-30px; right:-30px;
-      width:110px; height:110px;
-      border-radius:50%;
-      border:1px solid rgba(255,255,255,0.07);
-      pointer-events:none;
-    }
-    .hero-prize::after {
-      content:'';
-      position:absolute;
-      bottom:-50px; left:-10px;
-      width:140px; height:140px;
-      border-radius:50%;
-      border:1px solid rgba(255,255,255,0.04);
-      pointer-events:none;
-    }
-    .hero-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.1px;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.45);
-      margin-bottom: 8px;
-    }
-    .hero-number {
-      font-family: var(--serif);
-      font-size: 44px;
-      font-weight: 700;
-      letter-spacing: 8px;
-      color: var(--white);
-      line-height: 1;
-      margin-bottom: 10px;
-    }
-    .hero-number.empty { color: rgba(255,255,255,0.2); font-size:24px; letter-spacing:3px; }
-    .hero-amount {
-      font-size: 13px;
-      font-weight: 500;
-      color: rgba(255,255,255,0.55);
-    }
-
-    /* ============================================================
-       PRIZES GRID
-    ============================================================ */
-    .prizes-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .prize-cell {
-      background: var(--surface);
-      border: 1px solid var(--border-sub);
-      border-radius: var(--r-md);
-      padding: 12px;
-      box-shadow: var(--sh1);
-    }
-    .prize-cell.wide { grid-column: span 2; }
-    .prize-cell-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-3);
-      letter-spacing: 0.2px;
-      margin-bottom: 7px;
-    }
-    .prize-numbers { display:flex; flex-wrap:wrap; gap:4px; min-height:22px; }
-    .num-tag {
-      background: var(--bg-alt);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 2px 8px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-    .prize-amount {
-      font-size: 11px;
-      color: var(--text-3);
-      margin-top: 5px;
-    }
-
-    /* ============================================================
-       SEARCH CARD
-    ============================================================ */
-    .search-card {
-      background: var(--surface);
-      border: 1px solid var(--border-sub);
-      border-radius: var(--r-lg);
-      padding: 14px;
-      box-shadow: var(--sh1);
-      margin-bottom: 10px;
-    }
-    .search-lbl {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-      color: var(--text-3);
-      margin-bottom: 9px;
-    }
-    .search-row { display:flex; gap:8px; }
-    .search-input {
-      flex: 1;
-      height: 46px;
-      background: var(--bg-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--r-sm);
-      padding: 0 14px;
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text-1);
-      letter-spacing: 4px;
-      text-align: center;
-      outline: none;
-      transition: var(--t);
-    }
-    .search-input::placeholder { font-size:13px; font-weight:400; letter-spacing:0.3px; color:var(--text-3); }
-    .search-input:focus { border-color: var(--black); background: var(--surface); }
-    .search-btn {
-      height: 46px;
-      padding: 0 18px;
-      background: var(--black);
-      color: var(--white);
-      border-radius: var(--r-sm);
-      font-size: 14px;
-      font-weight: 700;
-      transition: var(--t);
-      white-space: nowrap;
-      letter-spacing: 0.2px;
-    }
-    .search-btn:hover { opacity: 0.85; }
-    .search-btn:active { transform: scale(0.97); }
-
-    /* ============================================================
-       SEARCH RESULT
-    ============================================================ */
-    .result-card {
-      border-radius: var(--r-md);
-      padding: 14px;
-      margin-bottom: 10px;
-      animation: fadeUp 0.2s ease;
-    }
-    .result-card.win {
-      background: var(--black);
-      color: var(--white);
-    }
-    .result-card.miss {
-      background: var(--bg-alt);
-      border: 1px solid var(--border);
-      color: var(--text-2);
-      text-align: center;
-    }
-    .result-card.warn {
-      background: #fef9ec;
-      border: 1px solid #f5e18a;
-      color: #7c5c10;
-    }
-    .result-win-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: var(--white);
-    }
-    .result-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-    }
-    .result-row:last-child { border-bottom: none; }
-    .result-name { font-size:13px; color:rgba(255,255,255,0.65); }
-    .result-amt  { font-size:14px; font-weight:700; color:var(--white); }
-    .miss-text { font-size:14px; padding:3px 0; }
-
-    /* ============================================================
-       SECTION LABEL
-    ============================================================ */
-    .sec-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: var(--text-3);
-      margin: 14px 0 8px;
-    }
-
-    /* ============================================================
-       LOADING / ERROR STATES
-    ============================================================ */
-    .skel {
-      background: linear-gradient(90deg, var(--bg-alt) 25%, #e6e6e4 50%, var(--bg-alt) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.4s infinite;
-      border-radius: 8px;
-    }
-    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
-
-    .err-card {
-      background: var(--surface);
-      border: 1px solid var(--border-sub);
-      border-radius: var(--r-lg);
-      padding: 28px 16px;
-      text-align: center;
-      box-shadow: var(--sh1);
-    }
-    .err-icon  { font-size:28px; margin-bottom:10px; }
-    .err-title { font-size:14px; font-weight:700; margin-bottom:5px; }
-    .err-desc  { font-size:13px; color:var(--text-3); line-height:1.6; }
-    .retry-btn {
-      display: inline-block;
-      margin-top: 14px;
-      padding: 8px 20px;
-      background: var(--black);
-      color: var(--white);
-      border-radius: var(--r-sm);
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .retry-btn:active { transform: scale(0.97); }
-
-    /* ============================================================
-       CHAT
-    ============================================================ */
-    .chat-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      overflow: hidden;
-    }
-    .chat-msgs {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 14px 6px;
-      scroll-behavior: smooth;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border) transparent;
-    }
-    .chat-msgs::-webkit-scrollbar { width:4px; }
-    .chat-msgs::-webkit-scrollbar-thumb { background: var(--border); border-radius:2px; }
-
-    .chat-empty {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 200px;
-      gap:10px;
-      text-align:center;
-      padding: 24px;
-    }
-    .chat-empty-ico   { font-size:34px; opacity:0.3; }
-    .chat-empty-title { font-size:15px; font-weight:700; color:var(--text-2); }
-    .chat-empty-sub   { font-size:13px; color:var(--text-3); line-height:1.6; }
-    .chat-chips {
-      display:flex; flex-wrap:wrap; gap:6px;
-      margin-top:8px; justify-content:center;
-    }
-    .chip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 6px 13px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-2);
-      transition: var(--t);
-    }
-    .chip:hover { background:var(--black); color:var(--white); border-color:var(--black); }
-    .chip:active { transform:scale(0.96); }
-
-    .msg { display:flex; gap:8px; margin-bottom:10px; animation:fadeUp 0.18s ease; }
-    .msg.user { flex-direction:row-reverse; }
-    .bubble {
-      max-width: 82%;
-      padding: 10px 14px;
-      border-radius: 16px;
-      font-size: 14px;
-      line-height: 1.65;
-      word-break: break-word;
-    }
-    .msg.user .bubble {
-      background: var(--black);
-      color: var(--white);
-      border-bottom-right-radius: 4px;
-    }
-    .msg.ai .bubble {
-      background: var(--surface);
-      color: var(--text-1);
-      border: 1px solid var(--border-sub);
-      border-bottom-left-radius: 4px;
-      box-shadow: var(--sh1);
-    }
-    .msg.sys .bubble {
-      background: #fef9ec;
-      border: 1px solid #f5e18a;
-      color: #7c5c10;
-      border-radius: var(--r-md);
-      font-size: 13px;
-    }
-    .avatar {
-      width:28px; height:28px;
-      border-radius:50%;
-      background:var(--bg-alt);
-      border:1px solid var(--border);
-      display:flex; align-items:center; justify-content:center;
-      font-size:10px; font-weight:700; color:var(--text-2);
-      flex-shrink:0; margin-top:2px;
-    }
-
-    /* Typing dots */
-    .typing { display:flex; align-items:center; gap:4px; }
-    .tdot {
-      width:6px; height:6px;
-      border-radius:50%;
-      background:var(--text-3);
-      animation: tdot 1.2s infinite;
-    }
-    .tdot:nth-child(2) { animation-delay:0.2s; }
-    .tdot:nth-child(3) { animation-delay:0.4s; }
-    @keyframes tdot {
-      0%,60%,100%{ transform:translateY(0);   opacity:0.35;}
-      30%         { transform:translateY(-5px);opacity:1;}
-    }
-
-    /* Chat input bar */
-    .chat-bar {
-      background: var(--bg);
-      border-top: 1px solid var(--border-sub);
-      padding: 8px 14px max(12px, env(safe-area-inset-bottom));
-      flex-shrink: 0;
-    }
-    .chat-bar-actions {
-      display: flex; gap:6px; margin-bottom:8px;
-    }
-    .bar-btn {
-      display:flex; align-items:center; gap:5px;
-      padding: 5px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-3);
-      background: var(--bg-alt);
-      border: 1px solid var(--border);
-      transition: var(--t);
-    }
-    .bar-btn:hover { color:var(--text-1); }
-    .bar-btn:active { transform:scale(0.96); }
-    .chat-input-row { display:flex; gap:8px; align-items:flex-end; }
-    .chat-ta {
-      flex:1;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 10px 16px;
-      font-size: 14px;
-      color: var(--text-1);
-      resize: none;
-      outline: none;
-      transition: var(--t);
-      max-height: 96px;
-      overflow-y: auto;
-      line-height: 1.45;
-      scrollbar-width: none;
-    }
-    .chat-ta:focus { border-color:var(--black); }
-    .chat-ta::placeholder { color:var(--text-3); }
-    .chat-ta::-webkit-scrollbar { display:none; }
-    .send-btn {
-      width:40px; height:40px;
-      border-radius:50%;
-      background:var(--black);
-      color:var(--white);
-      display:flex; align-items:center; justify-content:center;
-      font-size:15px; flex-shrink:0;
-      transition: var(--t);
-    }
-    .send-btn:disabled { opacity:0.28; pointer-events:none; }
-    .send-btn:active   { transform:scale(0.92); }
-
-    /* ============================================================
-       SETTINGS MODAL
-    ============================================================ */
-    .modal-bg {
-      position:fixed; inset:0;
-      background:rgba(0,0,0,0.42);
-      backdrop-filter:blur(5px);
-      -webkit-backdrop-filter:blur(5px);
-      z-index:200;
-      display:flex; align-items:flex-end; justify-content:center;
-      animation: fadeInBg 0.2s ease;
-    }
-    @keyframes fadeInBg { from{opacity:0} to{opacity:1} }
-    .modal {
-      background:var(--surface);
-      border-radius: var(--r-xl) var(--r-xl) 0 0;
-      padding:20px 18px max(24px, env(safe-area-inset-bottom));
-      width:100%; max-width:480px;
-      animation: slideUp 0.24s cubic-bezier(0.32,0.72,0,1);
-    }
-    @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
-    .modal-handle { width:38px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 18px; }
-    .modal-title { font-size:17px; font-weight:700; margin-bottom:5px; }
-    .modal-sub   { font-size:13px; color:var(--text-2); line-height:1.55; margin-bottom:14px; }
-    .modal-sub strong { color:var(--text-1); }
-    .m-input {
-      width:100%;
-      height:46px;
-      background:var(--bg-alt);
-      border:1px solid var(--border);
-      border-radius:var(--r-sm);
-      padding:0 14px;
-      font-size:13px;
-      color:var(--text-1);
-      outline:none;
-      transition:var(--t);
-    }
-    .m-input:focus { border-color:var(--black); background:var(--surface); }
-    .m-warn {
-      display:flex; gap:8px; align-items:flex-start;
-      background:#fef9ec; border:1px solid #f5e18a;
-      border-radius:var(--r-sm);
-      padding:10px 12px;
-      margin-top:10px;
-    }
-    .m-warn-txt { font-size:12px; color:#7c5c10; line-height:1.55; }
-    .m-footer { display:flex; gap:8px; margin-top:14px; }
-    .m-cancel {
-      flex:1; height:46px;
-      background:var(--bg-alt);
-      border:1px solid var(--border);
-      border-radius:var(--r-sm);
-      font-size:14px; font-weight:700;
-      color:var(--text-2);
-    }
-    .m-save {
-      flex:1; height:46px;
-      background:var(--black);
-      color:var(--white);
-      border-radius:var(--r-sm);
-      font-size:14px; font-weight:700;
-    }
-    .m-save:active, .m-cancel:active { transform:scale(0.97); }
-
-    /* ============================================================
-       HISTORY TAB
-    ============================================================ */
-    .hist-item {
-      display:flex; align-items:center; justify-content:space-between;
-      padding:12px 14px;
-      background:var(--surface);
-      border:1px solid var(--border-sub);
-      border-radius:var(--r-md);
-      margin-bottom:8px;
-      cursor:pointer;
-      transition:var(--t);
-      box-shadow:var(--sh1);
-    }
-    .hist-item:hover  { background:var(--bg-alt); }
-    .hist-item:active { transform:scale(0.98); }
-    .hist-num  { font-size:19px; font-weight:700; letter-spacing:2px; }
-    .hist-meta { font-size:11px; color:var(--text-3); margin-top:2px; }
-    .hist-badge {
-      font-size:12px; font-weight:700;
-      padding:3px 10px;
-      border-radius:20px;
-      white-space:nowrap;
-    }
-    .hist-badge.win  { background:var(--black); color:var(--white); }
-    .hist-badge.miss { background:var(--bg-alt); color:var(--text-3); border:1px solid var(--border); }
-    .hist-empty {
-      text-align:center;
-      padding:52px 16px;
-      color:var(--text-3);
-      font-size:14px;
-      line-height:2;
-    }
-    .clear-btn {
-      display:flex; align-items:center; justify-content:center; gap:6px;
-      width:100%; padding:8px;
-      font-size:13px; font-weight:600;
-      color:var(--text-3);
-      border-radius:var(--r-sm);
-      margin-bottom:12px;
-      transition:var(--t);
-    }
-    .clear-btn:hover { color:var(--text-1); background:var(--bg-alt); }
-
-    /* ============================================================
-       LAO / COMING SOON
-    ============================================================ */
-    .coming {
-      text-align:center;
-      padding:40px 20px 28px;
-    }
-    .coming-ico   { font-size:38px; margin-bottom:12px; opacity:0.25; }
-    .coming-title { font-size:17px; font-weight:700; margin-bottom:6px; }
-    .coming-sub   { font-size:13px; color:var(--text-3); line-height:1.7; }
-    .slot-preview { margin-top:22px; text-align:left; }
-    .slot-lbl     { font-size:11px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; color:var(--text-3); margin-bottom:9px; }
-    .slot-item {
-      background:var(--surface);
-      border:1px dashed var(--border);
-      border-radius:var(--r-md);
-      padding:12px 14px;
-      margin-bottom:7px;
-      opacity:0.6;
-    }
-    .slot-name { font-size:13px; font-weight:600; color:var(--text-2); }
-    .slot-detail{ font-size:11px; color:var(--text-3); margin-top:2px; }
-
-    /* ============================================================
-       DESKTOP
-    ============================================================ */
-    @media (min-width:600px) {
-      .app { max-width:520px; }
-      .hero-number { font-size:52px; letter-spacing:10px; }
-      .prizes-grid { grid-template-columns:repeat(3,1fr); }
-    }
-    @media (min-width:1024px) {
-      body { background:#e8e8e6; }
-      .app {
-        box-shadow:var(--sh3);
-        border: 1px solid var(--border);
-      }
-    }
+/* ═══ TOKENS – LIGHT ═══ */
+:root{--bg:#f2f2f0;--bg-alt:#e8e8e6;--surface:#ffffff;--border:#dededd;--border-sub:#eaeae8;--text-1:#0d0d0d;--text-2:#4e4e4e;--text-3:#9a9a9a;--hero-bg:#0d0d0d;--hero-txt:#ffffff;--sh1:0 1px 3px rgba(0,0,0,0.05),0 1px 2px rgba(0,0,0,0.03);--sh2:0 4px 14px rgba(0,0,0,0.07),0 1px 4px rgba(0,0,0,0.04);--sh3:0 8px 28px rgba(0,0,0,0.09),0 2px 6px rgba(0,0,0,0.04);--r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:22px;--ease:cubic-bezier(0.4,0,0.2,1);--ease-out:cubic-bezier(0,0,0.2,1);--ease-spring:cubic-bezier(0.34,1.56,0.64,1);--t:0.17s var(--ease);--font:'Sarabun',-apple-system,sans-serif;--serif:'Noto Serif Thai',serif;}
+/* ═══ DARK ═══ */
+body.theme-dark{--bg:#111110;--bg-alt:#1c1c1a;--surface:#232321;--border:#363634;--border-sub:#2b2b29;--text-1:#f0f0ee;--text-2:#a2a2a0;--text-3:#555553;--hero-bg:#1a1a18;--hero-txt:#f0f0ee;--sh1:0 1px 3px rgba(0,0,0,0.3);--sh2:0 4px 14px rgba(0,0,0,0.4);--sh3:0 8px 28px rgba(0,0,0,0.5);}
+body.theme-dark .hdr{background:rgba(17,17,16,0.94);}
+body.theme-dark .logo-ai{background:var(--text-1);color:var(--bg);}
+body.theme-dark .num-tag{color:var(--text-1);}
+/* ═══ RESET ═══ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:16px;height:100%;}
+body{font-family:var(--font);background:var(--bg);color:var(--text-1);height:100%;-webkit-font-smoothing:antialiased;overscroll-behavior:none;transition:background 0.3s var(--ease),color 0.3s var(--ease);}
+button{cursor:pointer;border:none;background:none;font-family:inherit;font-size:inherit;}
+input,textarea{font-family:inherit;font-size:inherit;}
+/* ═══ APP SHELL ═══ */
+.app{max-width:480px;margin:0 auto;min-height:100dvh;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);}
+/* ═══ HEADER ═══ */
+.hdr{position:sticky;top:0;z-index:100;background:rgba(242,242,240,0.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border-sub);padding:13px 16px 13px;transition:background 0.3s var(--ease);}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;}
+/* ── Logo area ── */
+.logo-wrap{display:flex;align-items:center;gap:0;min-width:0;}
+.logo-brand{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--text-1);display:flex;align-items:baseline;letter-spacing:-0.3px;transition:opacity 0.2s,transform 0.2s;}
+.logo-x{color:var(--text-3);font-family:var(--font);font-weight:300;font-size:14px;margin:0 4px;}
+.logo-ai{font-family:var(--font);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:#0d0d0d;color:#fff;padding:2px 7px 3px;border-radius:5px;transition:background 0.3s,color 0.3s;}
+.logo-page{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--text-1);letter-spacing:-0.2px;display:none;animation:logoIn 0.22s var(--ease-spring) both;}
+@keyframes logoIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+/* Show/hide logic handled by JS */
+.hdr-actions{display:flex;gap:5px;flex-shrink:0;}
+/* ── Icon buttons ── */
+.icon-btn{width:36px;height:36px;border-radius:10px;background:transparent;border:none;display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:all 0.2s var(--ease);}
+.icon-btn:hover{background:var(--bg-alt);color:var(--text-1);}
+.icon-btn:active{transform:scale(0.91);}
+.icon-btn.home-btn{color:var(--text-2);}
+.icon-btn.home-btn.active-home{color:var(--text-1);background:var(--bg-alt);}
+/* ═══ TABS (hidden, navigation via home) ═══ */
+.tabs{display:none !important;}
+/* ═══ CONTENT ═══ */
+.content{flex:1;padding:14px 14px max(28px,env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;}
+.content.chat-mode{padding:0!important;overflow:hidden;display:flex;flex-direction:column;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;animation:panelIn 0.22s var(--ease-out) both;}
+#panel-chat.active{display:flex;flex-direction:column;flex:1;animation:panelIn 0.22s var(--ease-out) both;}
+@keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.s1{animation:panelIn 0.26s var(--ease-out) 0.04s both}.s2{animation:panelIn 0.26s var(--ease-out) 0.08s both}.s3{animation:panelIn 0.26s var(--ease-out) 0.12s both}.s4{animation:panelIn 0.26s var(--ease-out) 0.16s both}.s5{animation:panelIn 0.26s var(--ease-out) 0.20s both}.s6{animation:panelIn 0.26s var(--ease-out) 0.24s both}
+/* ═══ DATE PICKER ═══ */
+.date-picker-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px;padding-bottom:2px;}.date-picker-row::-webkit-scrollbar{display:none;}
+.date-pill{flex-shrink:0;display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;background:var(--surface);border:1px solid var(--border);color:var(--text-2);transition:background var(--t),color var(--t),border-color var(--t),transform 0.12s var(--ease-spring);white-space:nowrap;box-shadow:var(--sh1);cursor:pointer;}
+.date-pill.active{background:var(--text-1);color:var(--bg);border-color:var(--text-1);}.date-pill:not(.active):hover{background:var(--bg-alt);}.date-pill:active{transform:scale(0.95);}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--text-3);flex-shrink:0;}
+.pulse-dot.live{background:#22c55e;animation:pulseDot 2.4s ease-in-out infinite;}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0.45)}50%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
+/* ═══ HERO PRIZE ═══ */
+.hero-prize{background:var(--hero-bg);color:var(--hero-txt);border-radius:var(--r-lg);padding:22px 22px 20px;margin-bottom:10px;position:relative;overflow:hidden;transition:background 0.3s var(--ease);}
+.hero-prize::before,.hero-prize::after{content:'';position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,0.06);pointer-events:none;}
+.hero-prize::before{width:180px;height:180px;top:-60px;right:-40px;}.hero-prize::after{width:100px;height:100px;bottom:-30px;left:10px;}
+.hero-label{font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.hero-label-line{flex:1;height:1px;background:rgba(255,255,255,0.1);}
+.hero-number{font-family:var(--serif);font-size:46px;font-weight:700;letter-spacing:10px;color:var(--hero-txt);line-height:1;margin-bottom:12px;}
+.hero-number.empty{color:rgba(255,255,255,0.18);font-size:22px;letter-spacing:4px;font-family:var(--font);font-weight:400;}
+.hero-sub{font-size:12px;font-weight:500;color:rgba(255,255,255,0.4);}
+.num-char{display:inline-block;animation:charIn 0.38s var(--ease-spring) both;}
+@keyframes charIn{from{opacity:0;transform:translateY(12px) scale(0.8)}to{opacity:1;transform:translateY(0) scale(1)}}
+/* ═══ QUICK NAV ═══ */
+.quick-nav{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-top:10px;}.quick-nav::-webkit-scrollbar{display:none;}
+.qn-btn{flex-shrink:0;display:flex;align-items:center;gap:4px;padding:5px 11px;border-radius:20px;font-size:11.5px;font-weight:600;color:var(--text-2);background:var(--bg-alt);border:1px solid var(--border-sub);white-space:nowrap;transition:background var(--t),color var(--t),border-color var(--t),transform 0.12s var(--ease-spring);}
+.qn-btn:hover{background:var(--text-1);color:var(--bg);border-color:var(--text-1);}.qn-btn:active{transform:scale(0.95);}
+/* ═══ PRIZES GRID ═══ */
+.prizes-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.prize-cell{background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r-md);padding:12px 13px;box-shadow:var(--sh1);transition:transform 0.14s var(--ease-spring),box-shadow var(--t);}
+.prize-cell:hover{transform:translateY(-1px);box-shadow:var(--sh2);}.prize-cell.wide{grid-column:span 2;}
+.prize-cell-label{font-size:10.5px;font-weight:600;color:var(--text-3);letter-spacing:0.3px;margin-bottom:8px;text-transform:uppercase;}
+.prize-numbers{display:flex;flex-wrap:wrap;gap:4px;min-height:24px;}
+.num-tag{background:var(--bg-alt);border:1px solid var(--border);border-radius:6px;padding:2px 9px;font-size:13px;font-weight:700;letter-spacing:0.8px;color:var(--text-1);}
+.prize-amount{font-size:11px;color:var(--text-3);margin-top:6px;}
+/* ═══ SEARCH CARD ═══ */
+.search-card{background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r-lg);padding:14px;box-shadow:var(--sh1);margin-bottom:4px;}
+.search-lbl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:10px;}
+.search-row{display:flex;gap:8px;align-items:stretch;}
+.search-input{flex:1;min-width:0;height:48px;background:var(--bg-alt);border:1px solid var(--border);border-radius:var(--r-sm);padding:0 14px;font-size:22px;font-weight:700;color:var(--text-1);letter-spacing:5px;text-align:center;outline:none;transition:border-color var(--t),background var(--t),box-shadow var(--t);}
+.search-input::placeholder{font-size:12px;font-weight:400;letter-spacing:0.2px;color:var(--text-3);}
+.search-input:focus{border-color:var(--text-1);background:var(--surface);box-shadow:0 0 0 3px rgba(13,13,13,0.06);}
+.search-btn{flex-shrink:0;height:48px;padding:0 20px;background:var(--text-1);color:var(--bg);border-radius:var(--r-sm);font-size:13.5px;font-weight:700;white-space:nowrap;transition:opacity var(--t),transform 0.12s var(--ease-spring);}
+.search-btn:hover{opacity:0.82;}.search-btn:active{transform:scale(0.96);}
+/* ═══ SECTION LABEL ═══ */
+.sec-label{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin:16px 0 9px;}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border-sub);}
+/* ═══ RESULT ═══ */
+.result-card{border-radius:var(--r-md);padding:14px 16px;margin-bottom:10px;margin-top:10px;animation:resultIn 0.24s var(--ease-spring) both;}
+@keyframes resultIn{from{opacity:0;transform:scale(0.97) translateY(4px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.result-card.win{background:var(--text-1);color:var(--bg);}.result-card.miss{background:var(--bg-alt);border:1px solid var(--border);color:var(--text-2);text-align:center;}.result-card.warn{background:#fef9ec;border:1px solid #edd97a;color:#7c5c10;}
+.result-win-title{font-size:14px;font-weight:700;margin-bottom:11px;display:flex;align-items:center;gap:8px;}
+.result-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08);}.result-row:last-child{border-bottom:none;}
+.result-name{font-size:13px;color:rgba(255,255,255,0.58);}.result-amt{font-size:14px;font-weight:700;}.miss-text{font-size:14px;padding:4px 0;}
+/* ═══ SKELETON / ERROR ═══ */
+.skel{background:linear-gradient(90deg,var(--bg-alt) 25%,#e4e4e2 50%,var(--bg-alt) 75%);background-size:200% 100%;animation:shimmer 1.5s ease-in-out infinite;border-radius:8px;}
+body.theme-dark .skel{background:linear-gradient(90deg,var(--bg-alt) 25%,#282826 50%,var(--bg-alt) 75%);background-size:200% 100%;}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.err-card{background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r-lg);padding:32px 20px;text-align:center;box-shadow:var(--sh1);}
+.err-icon{color:var(--text-3);margin-bottom:12px;display:flex;justify-content:center;}.err-title{font-size:14px;font-weight:700;margin-bottom:6px;}.err-desc{font-size:13px;color:var(--text-3);line-height:1.65;}
+.retry-btn{display:inline-flex;align-items:center;gap:7px;margin-top:16px;padding:9px 22px;background:var(--text-1);color:var(--bg);border-radius:var(--r-sm);font-size:13px;font-weight:700;transition:opacity var(--t),transform 0.12s var(--ease-spring);}
+.retry-btn:hover{opacity:0.82;}.retry-btn:active{transform:scale(0.96);}
+/* ═══ SOURCE NOTE ═══ */
+.source-note{display:flex;align-items:center;gap:6px;margin:12px 0;padding:7px 11px;background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r-sm);font-size:11px;color:var(--text-3);box-shadow:var(--sh1);}.source-note strong{color:var(--text-2);}
+/* ═══ CHAT ═══ */
+.chat-wrap{flex:1;display:flex;flex-direction:column;min-height:0;}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px 14px 8px;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.chat-msgs::-webkit-scrollbar{width:3px;}.chat-msgs::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.chat-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px;gap:10px;text-align:center;padding:28px 20px;animation:panelIn 0.3s var(--ease-out) both;}
+.chat-empty-ico{width:48px;height:48px;border:1.5px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text-3);margin-bottom:4px;}
+.chat-empty-title{font-size:15px;font-weight:700;color:var(--text-2);}.chat-empty-sub{font-size:13px;color:var(--text-3);line-height:1.65;}
+.chat-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center;}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:7px 14px;font-size:12px;font-weight:600;color:var(--text-2);transition:background var(--t),color var(--t),border-color var(--t),transform 0.12s var(--ease-spring);}
+.chip:hover{background:var(--text-1);color:var(--bg);border-color:var(--text-1);}.chip:active{transform:scale(0.95);}
+.msg{display:flex;gap:9px;margin-bottom:10px;animation:msgIn 0.2s var(--ease-spring) both;}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.msg.user{flex-direction:row-reverse;}
+.bubble{max-width:82%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.68;word-break:break-word;}
+.msg.user .bubble{background:var(--text-1);color:var(--bg);border-bottom-right-radius:4px;}
+.msg.ai .bubble{background:var(--surface);color:var(--text-1);border:1px solid var(--border-sub);border-bottom-left-radius:4px;box-shadow:var(--sh1);}
+.msg.sys .bubble{background:#fef9ec;border:1px solid #edd97a;color:#7c5c10;border-radius:var(--r-md);font-size:13px;}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--bg-alt);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--text-2);flex-shrink:0;margin-top:2px;}
+.typing{display:flex;align-items:center;gap:4px;padding:2px 0;}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--text-3);animation:tdot 1.1s ease-in-out infinite;}
+.tdot:nth-child(2){animation-delay:0.18s}.tdot:nth-child(3){animation-delay:0.36s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:0.3}30%{transform:translateY(-5px);opacity:1}}
+.chat-bar{background:var(--bg);border-top:1px solid var(--border-sub);padding:9px 14px max(13px,env(safe-area-inset-bottom));flex-shrink:0;}
+.chat-bar-top{display:flex;gap:6px;margin-bottom:9px;align-items:center;}
+.bar-btn{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;color:var(--text-3);background:var(--bg-alt);border:1px solid var(--border);transition:color var(--t),background var(--t),transform 0.12s var(--ease-spring);}
+.bar-btn:hover{color:var(--text-1);}.bar-btn:active{transform:scale(0.95);}
+.model-badge{margin-left:auto;font-size:10px;color:var(--text-3);font-weight:600;letter-spacing:0.3px;}
+.chat-input-row{display:flex;gap:9px;align-items:flex-end;}
+.chat-ta{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:11px 17px;font-size:14px;color:var(--text-1);resize:none;outline:none;transition:border-color var(--t),box-shadow var(--t);max-height:100px;overflow-y:auto;line-height:1.45;scrollbar-width:none;}
+.chat-ta:focus{border-color:var(--text-1);box-shadow:0 0 0 3px rgba(13,13,13,0.06);}.chat-ta::placeholder{color:var(--text-3);}.chat-ta::-webkit-scrollbar{display:none;}
+.send-btn{width:42px;height:42px;border-radius:50%;background:var(--text-1);color:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity var(--t),transform 0.14s var(--ease-spring);}
+.send-btn:disabled{opacity:0.25;pointer-events:none;}.send-btn:hover{opacity:0.82;}.send-btn:active{transform:scale(0.9);}
+/* ═══ HISTORY ═══ */
+.hist-item{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r-md);margin-bottom:8px;cursor:pointer;transition:background var(--t),transform 0.14s var(--ease-spring),box-shadow var(--t);box-shadow:var(--sh1);}
+.hist-item:hover{background:var(--bg-alt);box-shadow:var(--sh2);}.hist-item:active{transform:scale(0.985);}
+.hist-num{font-size:20px;font-weight:700;letter-spacing:3px;}.hist-meta{font-size:11px;color:var(--text-3);margin-top:2px;}
+.hist-badge{font-size:11.5px;font-weight:700;padding:3px 11px;border-radius:20px;white-space:nowrap;}
+.hist-badge.win{background:var(--text-1);color:var(--bg);}.hist-badge.miss{background:var(--bg-alt);color:var(--text-3);border:1px solid var(--border);}
+.hist-empty{text-align:center;padding:56px 16px;color:var(--text-3);font-size:14px;line-height:1.9;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.hist-empty-ico{width:44px;height:44px;border:1.5px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text-3);opacity:0.5;margin-bottom:4px;}
+.clear-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px;font-size:12.5px;font-weight:600;color:var(--text-3);border-radius:var(--r-sm);margin-bottom:12px;transition:color var(--t),background var(--t);}
+.clear-btn:hover{color:var(--text-1);background:var(--bg-alt);}
+/* ═══ SETTINGS SHEET ═══ */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,0.46);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:200;display:flex;align-items:flex-end;justify-content:center;animation:bgIn 0.2s ease both;}
+@keyframes bgIn{from{opacity:0}to{opacity:1}}
+.settings-sheet{background:var(--surface);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:0 0 max(20px,env(safe-area-inset-bottom));width:100%;max-width:480px;max-height:90dvh;overflow-y:auto;animation:sheetUp 0.26s cubic-bezier(0.32,0.72,0,1) both;}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:16px auto 4px;}
+.sheet-header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 10px;border-bottom:1px solid var(--border-sub);}
+.sheet-title{font-size:17px;font-weight:700;display:flex;align-items:center;gap:9px;}
+.sheet-close{width:30px;height:30px;border-radius:50%;background:var(--bg-alt);display:flex;align-items:center;justify-content:center;color:var(--text-2);font-size:16px;transition:background var(--t);}.sheet-close:hover{background:var(--border);}
+.settings-sec{padding:16px 18px;border-bottom:1px solid var(--border-sub);}.settings-sec:last-child{border-bottom:none;}
+.settings-sec-title{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:12px;}
+.theme-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;}
+.theme-opt{padding:10px 0;border-radius:var(--r-sm);font-size:13px;font-weight:600;color:var(--text-2);background:var(--bg-alt);border:1.5px solid var(--border);transition:background var(--t),color var(--t),border-color var(--t),transform 0.12s var(--ease-spring);display:flex;flex-direction:column;align-items:center;gap:6px;}
+.theme-opt.active{background:var(--text-1);color:var(--bg);border-color:var(--text-1);}.theme-opt:not(.active):hover{background:var(--border-sub);}.theme-opt:active{transform:scale(0.96);}
+.theme-opt svg{opacity:0.7;}.theme-opt.active svg{opacity:1;}
+.s-input{width:100%;height:48px;background:var(--bg-alt);border:1px solid var(--border);border-radius:var(--r-sm);padding:0 14px;font-size:13px;color:var(--text-1);outline:none;transition:border-color var(--t),box-shadow var(--t);}
+.s-input:focus{border-color:var(--text-1);box-shadow:0 0 0 3px rgba(13,13,13,0.06);}
+.s-warn{display:flex;gap:9px;align-items:flex-start;background:#fef9ec;border:1px solid #edd97a;border-radius:var(--r-sm);padding:10px 12px;margin-top:9px;}
+.s-warn-txt{font-size:12px;color:#7c5c10;line-height:1.6;}
+.s-save-btn{width:100%;height:48px;background:var(--text-1);color:var(--bg);border-radius:var(--r-sm);font-size:14px;font-weight:700;margin-top:14px;transition:opacity var(--t),transform 0.12s var(--ease-spring);}
+.s-save-btn:hover{opacity:0.82;}.s-save-btn:active{transform:scale(0.98);}
+.about-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;}.about-row+.about-row{border-top:1px solid var(--border-sub);}
+.about-label{font-size:13px;color:var(--text-2);}.about-value{font-size:12px;color:var(--text-3);font-weight:600;}
+.s-toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;}.s-toggle-row+.s-toggle-row{border-top:1px solid var(--border-sub);}
+.s-toggle-label{font-size:13px;color:var(--text-2);}.s-toggle-sub{font-size:11px;color:var(--text-3);margin-top:1px;}
+.s-action-btn{padding:9px 18px;border:1px solid var(--border);border-radius:var(--r-sm);font-size:13px;font-weight:600;color:var(--text-2);background:var(--bg-alt);transition:background var(--t),color var(--t),border-color var(--t),transform 0.12s var(--ease-spring);white-space:nowrap;}
+.s-action-btn:hover{background:var(--text-1);color:var(--bg);border-color:var(--text-1);}.s-action-btn:active{transform:scale(0.97);}
+.s-action-btn.danger{border-color:#fca5a5;color:#b91c1c;}.s-action-btn.danger:hover{background:#fef2f2;border-color:#f87171;}
+/* ═══ HOME MODULE ═══ */
+.home-welcome{margin-bottom:14px;}
+.home-date{font-size:11px;font-weight:600;letter-spacing:0.5px;color:var(--text-3);text-transform:uppercase;margin-bottom:4px;}
+.home-title{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--text-1);line-height:1.2;}
+/* Recent tabs row */
+.recent-tabs-row{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px;padding-bottom:2px;}
+.recent-tabs-row::-webkit-scrollbar{display:none;}
+.recent-tab-btn{flex-shrink:0;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--r-md);font-size:12.5px;font-weight:700;background:var(--surface);border:1.5px solid var(--border-sub);color:var(--text-2);white-space:nowrap;box-shadow:var(--sh1);transition:background var(--t),color var(--t),border-color var(--t),transform 0.12s var(--ease-spring);}
+.recent-tab-btn:first-child{background:var(--text-1);color:var(--bg);border-color:var(--text-1);}
+.recent-tab-btn:not(:first-child):hover{background:var(--bg-alt);}
+.recent-tab-btn:active{transform:scale(0.95);}
+.recent-tab-label{font-size:9px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;color:var(--text-3);margin-bottom:5px;}
+.home-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px;}
+.home-card{background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r-lg);padding:16px 15px;cursor:pointer;position:relative;overflow:hidden;box-shadow:var(--sh1);transition:transform 0.15s var(--ease-spring),box-shadow var(--t),background var(--t);display:flex;flex-direction:column;gap:12px;min-height:110px;}
+.home-card:hover{transform:translateY(-2px);box-shadow:var(--sh2);}.home-card:active{transform:scale(0.97);}
+.home-card.full{grid-column:span 2;flex-direction:row;align-items:center;min-height:72px;gap:14px;}
+.home-card-head{display:flex;align-items:center;gap:8px;}
+.home-card-ico{width:32px;height:32px;border-radius:9px;background:var(--bg-alt);display:flex;align-items:center;justify-content:center;color:var(--text-2);flex-shrink:0;}
+.home-card-label{font-size:11px;font-weight:700;letter-spacing:0.4px;text-transform:uppercase;color:var(--text-3);}
+.home-card-val{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--text-1);line-height:1;}
+.home-card-sub{font-size:11px;color:var(--text-3);margin-top:2px;}
+.home-card.full .home-card-body{flex:1;}.home-card.full .home-card-arr{color:var(--text-3);flex-shrink:0;}
+.home-daily-strip{background:var(--text-1);color:var(--bg);border-radius:var(--r-md);padding:13px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:12px;transition:opacity var(--t),transform 0.12s var(--ease-spring);}
+.home-daily-strip:hover{opacity:0.88;}.home-daily-strip:active{transform:scale(0.98);}
+.home-daily-txt{flex:1;font-size:13px;font-weight:600;}.home-daily-sub{font-size:11px;opacity:0.5;margin-top:2px;}
+/* ═══ FINANCE MODULE ═══ */
+.fin-card{background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r-lg);padding:14px 15px;margin-bottom:8px;box-shadow:var(--sh1);transition:transform 0.14px var(--ease-spring),box-shadow var(--t);}
+.fin-card:hover{transform:translateY(-1px);box-shadow:var(--sh2);}
+.fin-card-head{display:flex;align-items:center;gap:7px;margin-bottom:12px;}
+.fin-card-title{font-size:13px;font-weight:700;color:var(--text-1);flex:1;}.fin-ts{font-size:10.5px;color:var(--text-3);font-weight:600;}
+.fin-price-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.fin-price-cell{border-radius:var(--r-sm);padding:10px 12px;}.fin-price-cell.sell{background:var(--text-1);}.fin-price-cell.buy{background:var(--bg-alt);border:1px solid var(--border);}
+.fin-price-label{font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:5px;}
+.fin-price-cell.sell .fin-price-label{color:rgba(255,255,255,0.5);}.fin-price-cell.buy .fin-price-label{color:var(--text-3);}
+.fin-price-val{font-family:var(--serif);font-size:22px;font-weight:700;line-height:1;}
+.fin-price-cell.sell .fin-price-val{color:#ffffff;}.fin-price-cell.buy .fin-price-val{color:var(--text-1);}
+.fin-oil-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;}
+.fin-oil-cell{background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r-sm);padding:10px 11px;box-shadow:var(--sh1);}
+.fin-oil-name{font-size:10px;font-weight:700;color:var(--text-3);letter-spacing:0.2px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fin-oil-price{font-size:18px;font-weight:700;color:var(--text-1);font-family:var(--serif);}.fin-oil-unit{font-size:10px;color:var(--text-3);margin-top:2px;}
+.fin-change{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;margin-top:4px;}
+.fin-change.up{background:#fef2f2;color:#b91c1c;}.fin-change.down{background:#f0fdf4;color:#15803d;}.fin-change:not(.up):not(.down){background:var(--bg-alt);color:var(--text-3);}
+/* AI trigger button */
+.mod-ai-trigger{display:flex;align-items:center;gap:8px;width:100%;background:var(--surface);border:1.5px dashed var(--border);border-radius:var(--r-md);padding:11px 14px;margin-bottom:14px;font-size:13px;font-weight:600;color:var(--text-2);transition:background var(--t),border-color var(--t),color var(--t),transform 0.12s var(--ease-spring);}
+.mod-ai-trigger:hover{background:var(--bg-alt);border-color:var(--text-1);color:var(--text-1);border-style:solid;}.mod-ai-trigger:active{transform:scale(0.98);}
+.mod-ai-badge{margin-left:auto;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:var(--text-1);color:var(--bg);padding:2px 7px;border-radius:4px;}
+/* ═══ WEATHER MODULE ═══ */
+.wx-hero{background:var(--hero-bg);color:var(--hero-txt);border-radius:var(--r-lg);padding:20px 22px 18px;margin-bottom:8px;position:relative;overflow:hidden;}
+.wx-hero::before{content:'';position:absolute;width:160px;height:160px;border-radius:50%;border:1px solid rgba(255,255,255,0.05);top:-50px;right:-30px;pointer-events:none;}
+.wx-hero-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.wx-location{font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:rgba(255,255,255,0.4);display:flex;align-items:center;gap:5px;}
+.wx-refresh-btn{background:rgba(255,255,255,0.1);border:none;border-radius:7px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.5);transition:background var(--t);cursor:pointer;}
+.wx-refresh-btn:hover{background:rgba(255,255,255,0.18);color:#fff;}
+.wx-temp-row{display:flex;align-items:flex-end;gap:12px;margin-bottom:8px;}
+.wx-temp{font-family:var(--serif);font-size:52px;font-weight:700;color:#fff;line-height:1;}.wx-desc-col{padding-bottom:6px;}
+.wx-desc{font-size:14px;font-weight:600;color:rgba(255,255,255,0.7);}.wx-feels{font-size:11px;color:rgba(255,255,255,0.35);margin-top:3px;}
+.wx-detail-row{display:flex;gap:16px;margin-top:2px;}
+.wx-detail{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:rgba(255,255,255,0.45);}
+.wx-aqi-card{border-radius:var(--r-md);padding:13px 15px;margin-bottom:8px;border:1px solid;box-shadow:var(--sh1);display:flex;align-items:center;gap:12px;}
+.wx-aqi-num{font-family:var(--serif);font-size:32px;font-weight:700;line-height:1;flex-shrink:0;min-width:48px;}
+.wx-aqi-info{flex:1;}.wx-aqi-label{font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:3px;}
+.wx-aqi-desc{font-size:12.5px;font-weight:600;}.wx-aqi-pm{font-size:11px;margin-top:3px;opacity:0.7;}
+.wx-forecast-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:8px;}
+.wx-fc-cell{background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r-md);padding:11px 8px;text-align:center;box-shadow:var(--sh1);}
+.wx-fc-day{font-size:10px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--text-3);margin-bottom:7px;}
+.wx-fc-ico{display:flex;justify-content:center;color:var(--text-2);margin-bottom:7px;}
+.wx-fc-max{font-size:15px;font-weight:700;color:var(--text-1);}.wx-fc-min{font-size:11px;color:var(--text-3);margin-top:2px;}
+.wx-fc-rain{font-size:10px;color:var(--text-3);margin-top:4px;display:flex;align-items:center;justify-content:center;gap:3px;}
+/* ═══ DAILY MODULE ═══ */
+.daily-hero{background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r-lg);padding:18px;margin-bottom:10px;box-shadow:var(--sh1);}
+.daily-hero-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.daily-hero-title{font-size:15px;font-weight:700;color:var(--text-1);}.daily-hero-date{font-size:11px;color:var(--text-3);font-weight:600;}
+.daily-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.daily-mini{background:var(--bg-alt);border-radius:var(--r-sm);padding:11px 12px;border:1px solid var(--border-sub);}
+.daily-mini-label{font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--text-3);margin-bottom:5px;}
+.daily-mini-val{font-size:16px;font-weight:700;color:var(--text-1);font-family:var(--serif);}.daily-mini-sub{font-size:11px;color:var(--text-3);margin-top:2px;}
+.daily-ai-btn{width:100%;padding:13px;background:var(--text-1);color:var(--bg);border-radius:var(--r-md);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;transition:opacity var(--t),transform 0.12s var(--ease-spring);margin-bottom:10px;}
+.daily-ai-btn:hover{opacity:0.84;}.daily-ai-btn:active{transform:scale(0.98);}
+.daily-ai-result{background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r-md);padding:14px 16px;box-shadow:var(--sh1);font-size:14px;line-height:1.7;color:var(--text-1);animation:resultIn 0.24s var(--ease-spring) both;margin-bottom:10px;}
+.daily-ai-result-head{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.daily-link-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;}
+.daily-link{flex:1;min-width:0;display:flex;align-items:center;gap:7px;padding:10px 12px;background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r-sm);font-size:12.5px;font-weight:600;color:var(--text-2);cursor:pointer;transition:background var(--t),color var(--t),border-color var(--t),transform 0.12s var(--ease-spring);box-shadow:var(--sh1);}
+.daily-link:hover{background:var(--text-1);color:var(--bg);border-color:var(--text-1);}.daily-link:active{transform:scale(0.97);}
+/* ═══ MODULE AI SHEET ═══ */
+.mod-ai-sheet{background:var(--surface);border-radius:var(--r-xl) var(--r-xl) 0 0;width:100%;max-width:480px;height:76dvh;max-height:76dvh;display:flex;flex-direction:column;animation:sheetUp 0.26s cubic-bezier(0.32,0.72,0,1) both;}
+.mod-ai-header{display:flex;align-items:center;gap:10px;padding:14px 18px 12px;border-bottom:1px solid var(--border-sub);flex-shrink:0;}
+.mod-ai-ctx-badge{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:5px;background:var(--bg-alt);border:1px solid var(--border);color:var(--text-2);}
+.mod-ai-title{font-size:15px;font-weight:700;flex:1;}
+.mod-ai-msgs{flex:1;overflow-y:auto;padding:12px 14px 8px;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.mod-ai-msgs::-webkit-scrollbar{width:3px;}.mod-ai-msgs::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.mod-ai-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px;text-align:center;padding:20px;}
+.mod-ai-empty-title{font-size:14px;font-weight:700;color:var(--text-2);}.mod-ai-empty-sub{font-size:12.5px;color:var(--text-3);line-height:1.6;}
+.mod-ai-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;justify-content:center;}
+.mod-ai-bar{padding:9px 14px max(13px,env(safe-area-inset-bottom));border-top:1px solid var(--border-sub);flex-shrink:0;background:var(--surface);}
+.mod-ai-input-row{display:flex;gap:8px;align-items:flex-end;}
+.mod-ai-ta{flex:1;background:var(--bg-alt);border:1px solid var(--border);border-radius:24px;padding:10px 16px;font-size:14px;color:var(--text-1);resize:none;outline:none;transition:border-color var(--t),box-shadow var(--t);max-height:90px;overflow-y:auto;line-height:1.45;scrollbar-width:none;}
+.mod-ai-ta:focus{border-color:var(--text-1);box-shadow:0 0 0 3px rgba(13,13,13,0.06);}.mod-ai-ta::placeholder{color:var(--text-3);}.mod-ai-ta::-webkit-scrollbar{display:none;}
+/* ═══ DRAGGABLE AI FAB ═══ */
+.gai-fab{position:fixed;bottom:max(24px,calc(env(safe-area-inset-bottom)+16px));right:16px;z-index:90;width:54px;height:54px;border-radius:50%;background:var(--text-1);color:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(0,0,0,0.20),0 1px 4px rgba(0,0,0,0.12);border:none;touch-action:none;user-select:none;-webkit-user-select:none;transition:box-shadow 0.2s var(--ease),opacity 0.2s;}
+.gai-fab:hover{box-shadow:0 6px 28px rgba(0,0,0,0.26);}
+.gai-fab.dragging{box-shadow:0 10px 36px rgba(0,0,0,0.28);opacity:0.92;transition:none;}
+.gai-fab.snap{transition:left 0.25s var(--ease-spring),top 0.25s var(--ease-spring),box-shadow 0.2s;}
+.gai-fab.hidden{opacity:0;pointer-events:none;}
+/* ═══ DESKTOP ═══ */
+@media(min-width:600px){.app{max-width:520px;}.hero-number{font-size:52px;letter-spacing:12px;}.prizes-grid{grid-template-columns:repeat(3,1fr);}.wx-forecast-grid{grid-template-columns:repeat(3,1fr);}}
+@media(min-width:1024px){body:not(.theme-dark){background:#e6e6e4;}body.theme-dark{background:#0a0a09;}.app{box-shadow:var(--sh3);border:1px solid var(--border);}}
   </style>
 </head>
-
 <body>
-  <div class="app" id="app">
+<div class="app">
 
-    <!-- ══════════════ HEADER ══════════════ -->
-    <header class="hdr">
-      <div class="hdr-top">
-        <div class="logo">
-          สลาก<span class="logo-x">×</span><span class="logo-ai">AI</span>
-        </div>
-        <div class="hdr-actions">
-          <button class="icon-btn" title="ตั้งค่า API Key" onclick="App.showSettings()">⚙️</button>
-        </div>
-      </div>
-      <nav class="tabs">
-        <button class="tab-btn active" data-tab="thai"    onclick="App.switchTab('thai')">🇹🇭 หวยไทย</button>
-        <button class="tab-btn"        data-tab="lao"     onclick="App.switchTab('lao')">🇱🇦 หวยลาว</button>
-        <button class="tab-btn"        data-tab="chat"    onclick="App.switchTab('chat')">🤖 AI Chat</button>
-        <button class="tab-btn"        data-tab="history" onclick="App.switchTab('history')">📋 ประวัติ</button>
-      </nav>
-    </header>
+<!-- SVG ICONS -->
+<svg style="display:none">
+  <symbol id="ic-settings" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="6" x2="15" y2="6" opacity="0.3"/><circle cx="6" cy="6" r="2" fill="var(--bg)"/><line x1="3" y1="12" x2="15" y2="12" opacity="0.3"/><circle cx="12" cy="12" r="2" fill="var(--bg)"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 11a1 1 0 0 1-1 1H5.5l-3 3V3a1 1 0 0 1 1-1H14.5a1 1 0 0 1 1 1v8z"/></symbol>
+  <symbol id="ic-clock" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="9" r="7"/><path d="M9 5.5V9l2.5 2.5"/></symbol>
+  <symbol id="ic-trash" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 3.5h13M6 3.5V2.5h4v1M2.5 3.5l1 10h9l1-10"/></symbol>
+  <symbol id="ic-key" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5.5" cy="6.5" r="3.5"/><path d="M9 7.5l6 6M13 10.5l-1.5 1.5"/></symbol>
+  <symbol id="ic-send" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2L2 8l5.5 2.5L16 2z"/><path d="M7.5 10.5L10 16l6-14"/></symbol>
+  <symbol id="ic-refresh" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8a7 7 0 0 1 12.5-4.3"/><path d="M15 8a7 7 0 0 1-12.5 4.3"/><path d="M13 2v3h-3M3 14v-3h3"/></symbol>
+  <symbol id="ic-signal" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 7C4.7 3.3 9.7 1 11 1s6.3 2.3 10 6"/><path d="M3.5 9.5C6.2 6.8 9.2 5 11 5s4.8 1.8 7.5 4.5"/><path d="M6 12.5c1.5-1.5 3.2-2.5 5-2.5s3.5 1 5 2.5"/><circle cx="11" cy="18" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-warn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5L1 14.5h14L8 1.5z"/><line x1="8" y1="6.5" x2="8" y2="9.5"/><circle cx="8" cy="12" r="0.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="7.5"/><path d="M5.5 9l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="ic-info" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="6"/><line x1="7" y1="6" x2="7" y2="10"/><circle cx="7" cy="4" r="0.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-sun" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="9" r="3.5"/><path d="M9 1.5V3M9 15v1.5M1.5 9H3M15 9h1.5M3.9 3.9l1.1 1.1M13 13l1.1 1.1M3.9 14.1l1.1-1.1M13 5l1.1-1.1"/></symbol>
+  <symbol id="ic-moon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14.5 11A7.5 7.5 0 0 1 7 3.5a7.5 7.5 0 1 0 7.5 7.5z"/></symbol>
+  <symbol id="ic-auto" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="9" r="7.5"/><path d="M9 1.5v16"/><path d="M9 3.5a5.5 5.5 0 0 0 0 11z"/></symbol>
+  <symbol id="ic-cal" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="3" width="13" height="12" rx="2"/><path d="M1.5 7h13M5 1.5v3M11 1.5v3"/></symbol>
+  <symbol id="ic-list" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="5" y1="4" x2="14" y2="4"/><line x1="5" y1="8" x2="14" y2="8"/><line x1="5" y1="12" x2="14" y2="12"/><circle cx="2" cy="4" r="0.7" fill="currentColor" stroke="none"/><circle cx="2" cy="8" r="0.7" fill="currentColor" stroke="none"/><circle cx="2" cy="12" r="0.7" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-home" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8L9 2l7 6v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8z"/><path d="M6.5 16V10h5v6"/></symbol>
+  <symbol id="ic-finance" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,14 6,9 9.5,12 14,6 16.5,8"/><line x1="2" y1="16" x2="16" y2="16"/></symbol>
+  <symbol id="ic-weather" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M14.5 11.5a3 3 0 0 0-2.6-4.5 4.5 4.5 0 1 0-7.5 4.5H14.5z"/><line x1="6" y1="14" x2="6" y2="15.5" stroke-width="1.8"/><line x1="9" y1="14.5" x2="9" y2="16.5" stroke-width="1.8"/><line x1="12" y1="14" x2="12" y2="15.5" stroke-width="1.8"/></symbol>
+  <symbol id="ic-daily" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="14" height="13" rx="2"/><path d="M2 8h14M5.5 2v3M12.5 2v3"/><path d="M6 12l2 2 4-4"/></symbol>
+  <symbol id="ic-location" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5a4.5 4.5 0 0 1 4.5 4.5c0 3-4.5 8.5-4.5 8.5S3.5 9 3.5 6A4.5 4.5 0 0 1 8 1.5z"/><circle cx="8" cy="6" r="1.5"/></symbol>
+  <symbol id="ic-drop" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 2C8 2 3 7 3 10.5a5 5 0 0 0 10 0C13 7 8 2 8 2z"/></symbol>
+  <symbol id="ic-wind" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 8h9.5a2 2 0 1 0-2-2"/><path d="M1 12h6.5a2 2 0 1 0-2-2"/><path d="M1 4h4"/></symbol>
+  <symbol id="ic-aqi" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.5"/><path d="M5 8.5a3 3 0 0 0 6 0"/><circle cx="6" cy="6.5" r="0.7" fill="currentColor" stroke="none"/><circle cx="10" cy="6.5" r="0.7" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-gold" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.5"/><path d="M6 10V6.5l2-1.5 2 1.5V10"/><line x1="5.5" y1="10" x2="10.5" y2="10"/></symbol>
+  <symbol id="ic-oil" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v9"/><line x1="2" y1="14" x2="10" y2="14"/><path d="M9 7h2a1 1 0 0 1 1 1v3.5a1 1 0 0 0 2 0V7"/><path d="M12 7V4.5"/><rect x="3.5" y="6" width="3" height="2.5" rx="0.5"/></symbol>
+  <symbol id="ic-arrow-r" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h8M8 4l3 3-3 3"/></symbol>
+  <symbol id="ic-time" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="5.5"/><path d="M7 4.5V7l1.5 1.5"/></symbol>
+  <symbol id="ic-rain" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M11 6a3 3 0 0 0-2.5-4 3.5 3.5 0 1 0-5.5 4H11z"/><line x1="5" y1="9" x2="5" y2="11" stroke-width="1.8"/><line x1="7" y1="10" x2="7" y2="12.5" stroke-width="1.8"/><line x1="9" y1="9" x2="9" y2="11" stroke-width="1.8"/></symbol>
+  <symbol id="ic-sunny" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="2.5"/><path d="M7 1v1.5M7 11.5V13M1 7h1.5M11.5 7H13M2.9 2.9l1.1 1.1M10 10l1.1 1.1M2.9 11.1L4 10M10 4l1.1-1.1"/></symbol>
+  <symbol id="ic-cloudy" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M10.5 9H4a2.5 2.5 0 1 1 .5-5 3 3 0 0 1 6 1.5A2 2 0 0 1 10.5 9z"/></symbol>
+  <symbol id="ic-storm" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 6H4a2.5 2.5 0 1 1 .5-5 3 3 0 0 1 6 1.5A2 2 0 0 1 10.5 6z"/><polyline points="8,7 6,10 8,10 6,13"/></symbol>
+</svg>
 
-    <!-- ══════════════ CONTENT ══════════════ -->
-    <main class="content" id="main-content">
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-top">
+    <div class="logo-wrap">
+      <div class="logo-brand" id="logo-brand">สลาก<span class="logo-x">×</span><span class="logo-ai">AI</span></div>
+      <div class="logo-page" id="logo-page"></div>
+    </div>
+    <div class="hdr-actions">
+      <button class="icon-btn home-btn" id="home-btn" title="หน้าแรก" onclick="App.goHome()">
+        <svg width="17" height="17"><use href="#ic-home"/></svg>
+      </button>
+      <button class="icon-btn" title="ตั้งค่า" onclick="App.showSettings()">
+        <svg width="16" height="16"><use href="#ic-settings"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="home"    onclick="App.switchTab('home')"><svg width="13" height="13"><use href="#ic-home"/></svg>หน้าแรก</button>
+    <button class="tab-btn"        data-tab="finance" onclick="App.switchTab('finance')"><svg width="13" height="13"><use href="#ic-finance"/></svg>การเงิน</button>
+    <button class="tab-btn"        data-tab="weather" onclick="App.switchTab('weather')"><svg width="13" height="13"><use href="#ic-weather"/></svg>อากาศ</button>
+    <button class="tab-btn"        data-tab="daily"   onclick="App.switchTab('daily')"><svg width="13" height="13"><use href="#ic-daily"/></svg>สรุปวัน</button>
+    <button class="tab-btn"        data-tab="thai"    onclick="App.switchTab('thai')">TH หวยไทย</button>
+    <button class="tab-btn"        data-tab="lao"     onclick="App.switchTab('lao')">LA หวยลาว</button>
+    <button class="tab-btn"        data-tab="chat"    onclick="App.switchTab('chat')"><svg width="13" height="13"><use href="#ic-chat"/></svg>AI Chat</button>
+    <button class="tab-btn"        data-tab="history" onclick="App.switchTab('history')"><svg width="13" height="13"><use href="#ic-clock"/></svg>ประวัติ</button>
+  </nav>
+</header>
 
-      <!-- ── THAI LOTTERY ── -->
-      <div id="panel-thai" class="tab-panel active">
-        <div id="lottery-root"></div>
-      </div>
-
-      <!-- ── LAO LOTTERY ── -->
-      <div id="panel-lao" class="tab-panel">
-        <div class="coming">
-          <div class="coming-ico">🇱🇦</div>
-          <div class="coming-title">หวยลาว</div>
-          <div class="coming-sub">กำลังพัฒนา<br>รองรับผลหวยลาวและหวยต่างประเทศ</div>
-        </div>
-        <div class="slot-preview">
-          <div class="slot-lbl">โครงสร้างที่รองรับ (เร็วๆ นี้)</div>
-          <div class="slot-item"><div class="slot-name">หวยลาวพัฒนา</div><div class="slot-detail">ออกผลจันทร์ · พุธ · เสาร์</div></div>
-          <div class="slot-item"><div class="slot-name">หวยลาวพิเศษ</div><div class="slot-detail">งวดพิเศษและวันหยุด</div></div>
-          <div class="slot-item"><div class="slot-name">หวยฮานอย</div><div class="slot-detail">ออกผลทุกวัน</div></div>
-        </div>
-      </div>
-
-      <!-- ── AI CHAT ── -->
-      <div id="panel-chat" class="tab-panel">
-        <div class="chat-wrap">
-          <div id="chat-msgs" class="chat-msgs">
-            <div id="chat-empty" class="chat-empty">
-              <div class="chat-empty-ico">💬</div>
-              <div class="chat-empty-title">ถาม AI ได้เลย</div>
-              <div class="chat-empty-sub">เกี่ยวกับหวย ผลรางวัล<br>หรือเรื่องทั่วไปก็ได้</div>
-              <div class="chat-chips">
-                <button class="chip" onclick="App.suggest('รางวัลที่ 1 เงินเท่าไหร่?')">รางวัลที่ 1 เงินเท่าไหร่?</button>
-                <button class="chip" onclick="App.suggest('หวยออกวันไหนบ้าง?')">หวยออกวันไหนบ้าง?</button>
-                <button class="chip" onclick="App.suggest('เลขท้าย 2 ตัว คืออะไร?')">เลขท้าย 2 ตัว คืออะไร?</button>
-                <button class="chip" onclick="App.suggest('มีรางวัลอะไรบ้างในสลากฯ?')">รางวัลมีอะไรบ้าง?</button>
-              </div>
-            </div>
-            <div id="msgs-list"></div>
-          </div>
-          <div class="chat-bar">
-            <div class="chat-bar-actions">
-              <button class="bar-btn" onclick="App.clearChat()">🗑 ล้างแชท</button>
-              <button class="bar-btn" onclick="App.showSettings()">🔑 API Key</button>
-              <span id="chat-model-badge" style="margin-left:auto;font-size:11px;color:var(--text-3);align-self:center;"></span>
-            </div>
-            <div class="chat-input-row">
-              <textarea
-                id="chat-ta"
-                class="chat-ta"
-                placeholder="พิมพ์ข้อความ…"
-                rows="1"
-                onkeydown="App.chatKeydown(event)"
-                oninput="App.taResize(this)"
-              ></textarea>
-              <button class="send-btn" id="send-btn" onclick="App.send()">➤</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ── HISTORY ── -->
-      <div id="panel-history" class="tab-panel">
-        <div id="history-root"></div>
-      </div>
-
-    </main>
-
-    <!-- ══════════════ SETTINGS MODAL ══════════════ -->
-    <div id="modal-bg" class="modal-bg" style="display:none" onclick="App.bgClick(event)">
-      <div class="modal" onclick="event.stopPropagation()">
-        <div class="modal-handle"></div>
-        <div class="modal-title">🔑 ตั้งค่า Groq API Key</div>
-        <div class="modal-sub">
-          สำหรับฟีเจอร์ AI Chat · รับ key ฟรีได้ที่
-          <strong>console.groq.com</strong>
-        </div>
-        <input
-          type="password"
-          id="key-input"
-          class="m-input"
-          placeholder="gsk_xxxxxxxxxxxxxxxxxxxx"
-          autocomplete="off"
-          spellcheck="false"
-        />
-        <div class="m-warn">
-          <span>⚠️</span>
-          <div class="m-warn-txt">
-            Key ถูกเก็บเฉพาะใน localStorage ของอุปกรณ์นี้ ไม่ส่งไปยังเซิร์ฟเวอร์อื่น
-            แนะนำสำหรับอุปกรณ์ส่วนตัวเท่านั้น
+<!-- CONTENT -->
+<main class="content" id="main-content">
+  <div id="panel-home"    class="tab-panel active"><div id="home-root"></div></div>
+  <div id="panel-finance" class="tab-panel"><div id="finance-root"></div></div>
+  <div id="panel-weather" class="tab-panel"><div id="weather-root"></div></div>
+  <div id="panel-daily"   class="tab-panel"><div id="daily-root"></div></div>
+  <div id="panel-thai"    class="tab-panel"><div id="lottery-root"></div></div>
+  <div id="panel-lao"     class="tab-panel"><div id="lao-root"></div></div>
+  <div id="panel-chat" class="tab-panel">
+    <div class="chat-wrap">
+      <div id="chat-msgs" class="chat-msgs">
+        <div id="chat-empty" class="chat-empty">
+          <div class="chat-empty-ico"><svg width="22" height="22"><use href="#ic-chat"/></svg></div>
+          <div class="chat-empty-title">ถาม AI ได้เลย</div>
+          <div class="chat-empty-sub">เกี่ยวกับหวย ผลรางวัล<br>หรือเรื่องทั่วไปก็ได้</div>
+          <div class="chat-chips">
+            <button class="chip" onclick="App.suggest('รางวัลที่ 1 เงินเท่าไหร่?')">รางวัลที่ 1 เงินเท่าไหร่?</button>
+            <button class="chip" onclick="App.suggest('หวยออกวันไหนบ้าง?')">หวยออกวันไหนบ้าง?</button>
+            <button class="chip" onclick="App.suggest('เลขท้าย 2 ตัว คืออะไร?')">เลขท้าย 2 ตัว คืออะไร?</button>
+            <button class="chip" onclick="App.suggest('มีรางวัลอะไรบ้างในสลากฯ?')">รางวัลมีอะไรบ้าง?</button>
           </div>
         </div>
-        <div class="m-footer">
-          <button class="m-cancel" onclick="App.hideSettings()">ยกเลิก</button>
-          <button class="m-save"   onclick="App.saveKey()">บันทึก</button>
+        <div id="msgs-list"></div>
+      </div>
+      <div class="chat-bar">
+        <div class="chat-bar-top">
+          <button class="bar-btn" onclick="App.clearChat()"><svg width="12" height="12"><use href="#ic-trash"/></svg>ล้างแชท</button>
+          <button class="bar-btn" onclick="App.showSettings()"><svg width="12" height="12"><use href="#ic-key"/></svg>API Key</button>
+          <span class="model-badge" id="chat-model-badge"></span>
+        </div>
+        <div class="chat-input-row">
+          <textarea id="chat-ta" class="chat-ta" placeholder="พิมพ์ข้อความ…" rows="1"
+            onkeydown="App.chatKeydown(event)" oninput="App.taResize(this)"></textarea>
+          <button class="send-btn" id="send-btn" onclick="App.send()">
+            <svg width="15" height="15"><use href="#ic-send"/></svg>
+          </button>
         </div>
       </div>
     </div>
+  </div>
+  <div id="panel-history" class="tab-panel"><div id="history-root"></div></div>
+</main>
 
-  </div><!-- /.app -->
+<!-- DRAGGABLE AI FAB -->
+<button id="gai-fab" class="gai-fab" title="ถาม AI">
+  <svg width="21" height="21"><use href="#ic-chat"/></svg>
+</button>
 
-  <script>
-  /* ============================================================
-     CONFIG
-     ============================================================ */
-  const CFG = {
-    // ── Lottery APIs ──────────────────────────────────────────
-    // Primary: Rayriffy open Thai Lottery API (no auth)
-    // CORS: allowed from browser
-    LOTTERY_URL: 'https://lotto.api.rayriffy.com/latest',
-
-    // ── AI Chat ───────────────────────────────────────────────
-    // Groq API – user must supply key via Settings ⚙️
-    // CORS: Groq allows browser-side requests
-    GROQ_URL:   'https://api.groq.com/openai/v1/chat/completions',
-    GROQ_MODEL: 'llama-3.3-70b-versatile',
-
-    // ── LocalStorage keys ─────────────────────────────────────
-    LS_KEY:     'salak_groq_key',
-    LS_HISTORY: 'salak_search_history',
-    LS_CHAT:    'salak_chat_history',
-  };
-
-  /* ============================================================
-     STATE
-     ============================================================ */
-  const S = {
-    tab:           'thai',
-    lotteryStatus: 'loading',   // loading | ok | error
-    lottery:       null,        // normalized lottery object
-    searchVal:     '',
-    searchResult:  null,
-    chatHistory:   [],          // [{role,content}]
-    chatBusy:      false,
-    searchHistory: [],
-    groqKey:       '',
-  };
-
-  /* ============================================================
-     LOTTERY – FETCH & NORMALIZE
-     ============================================================ */
-  async function fetchLottery() {
-    S.lotteryStatus = 'loading';
-    renderLottery();
-
-    try {
-      const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), 12000);
-      const res  = await fetch(CFG.LOTTERY_URL, {
-        signal: ctrl.signal,
-        headers: { Accept: 'application/json' },
-      });
-      clearTimeout(tid);
-
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      if (!json || json.status !== 'ok' || !json.response) {
-        throw new Error('Unexpected API response structure');
-      }
-
-      S.lottery       = normalizeLottery(json.response);
-      S.lotteryStatus = 'ok';
-    } catch(e) {
-      console.warn('[Lottery]', e.message);
-      S.lotteryStatus = 'error';
-      S.lottery       = null;
-    }
-
-    renderLottery();
-  }
-
-  function normalizeLottery(raw) {
-    if (!raw) return null;
-    const map = {};
-    (raw.prizes || []).forEach(p => { map[p.id] = p; });
-    return {
-      date:   raw.date || raw.endpoint || '',
-      dateTH: thaiDate(raw.date || raw.endpoint || ''),
-      prizes: raw.prizes || [],
-      map,
-      first:  map['1st'],
-      near1:  map['near1st'],
-      p2:     map['2nd'],
-      p3:     map['3rd'],
-      p4:     map['4th'],
-      p5:     map['5th'],
-      f3:     map['first3f'] || map['front3'],
-      b3:     map['first3b'] || map['back3'],
-      l2:     map['last2'],
-    };
-  }
-
-  /* ============================================================
-     LOTTERY – CHECKER
-     ============================================================ */
-  function checkNumber(raw) {
-    const num = (raw || '').replace(/\D/g, '').trim();
-    if (!num)           return { ok: false, msg: 'กรุณากรอกตัวเลข' };
-    if (num.length < 2) return { ok: false, msg: 'กรอกอย่างน้อย 2 หลัก' };
-    if (num.length > 6) return { ok: false, msg: 'กรอกได้สูงสุด 6 หลัก' };
-
-    const L = S.lottery;
-    if (!L) return { ok: false, msg: 'ยังไม่มีข้อมูลผลหวย' };
-
-    const hits = [];
-
-    L.prizes.forEach(p => {
-      if (!Array.isArray(p.number)) return;
-      const id = p.id;
-
-      // 6-digit exact
-      if (['1st','2nd','3rd','4th','5th','near1st'].includes(id)) {
-        if (num.length === 6 && p.number.includes(num))
-          hits.push({ p, type: 'exact', matched: num });
-      }
-      // Front 3
-      if (['first3f','front3'].includes(id)) {
-        if (num.length >= 3 && p.number.includes(num.slice(0,3)))
-          hits.push({ p, type: 'front3', matched: num.slice(0,3) });
-      }
-      // Back 3
-      if (['first3b','back3'].includes(id)) {
-        if (num.length >= 3 && p.number.includes(num.slice(-3)))
-          hits.push({ p, type: 'back3', matched: num.slice(-3) });
-      }
-      // Last 2
-      if (id === 'last2') {
-        if (num.length >= 2 && p.number.includes(num.slice(-2)))
-          hits.push({ p, type: 'last2', matched: num.slice(-2) });
-      }
-    });
-
-    return { ok: true, num, hits, won: hits.length > 0 };
-  }
-
-  /* ============================================================
-     RENDER – LOTTERY TAB
-     ============================================================ */
-  function renderLottery() {
-    const root = document.getElementById('lottery-root');
-    if (!root) return;
-
-    if (S.lotteryStatus === 'loading') {
-      root.innerHTML = `
-        <div class="skel" style="height:126px;border-radius:16px;margin-bottom:12px"></div>
-        <div class="skel" style="height:80px;border-radius:12px;margin-bottom:8px"></div>
-        <div class="skel" style="height:80px;border-radius:12px"></div>`;
-      return;
-    }
-
-    if (S.lotteryStatus === 'error') {
-      root.innerHTML = `
-        <div class="err-card">
-          <div class="err-icon">📡</div>
-          <div class="err-title">โหลดข้อมูลไม่สำเร็จ</div>
-          <div class="err-desc">
-            ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต<br>
-            หรืออาจเกิดจาก CORS ของเบราว์เซอร์<br>
-            <small style="color:var(--text-3);font-size:11px;">API: lotto.api.rayriffy.com</small>
-          </div>
-          <button class="retry-btn" onclick="fetchLottery()">ลองใหม่</button>
-        </div>
-        ${tplSearch()}
-        <div id="search-result"></div>`;
-      bindSearch();
-      return;
-    }
-
-    const L = S.lottery;
-    if (!L) { root.innerHTML = `<div class="err-card"><div class="err-title">ไม่พบข้อมูล</div></div>`; return; }
-
-    root.innerHTML = `
-      <div class="date-badge">
-        <span class="status-dot live"></span>
-        งวด&nbsp;${L.dateTH}
+<!-- MODULE AI SHEET -->
+<div id="mod-ai-bg" class="sheet-bg" style="display:none" onclick="ModuleAI.bgClick(event)">
+  <div class="mod-ai-sheet" onclick="event.stopPropagation()">
+    <div class="mod-ai-header">
+      <span class="mod-ai-ctx-badge" id="mod-ai-ctx-badge">AI</span>
+      <span class="mod-ai-title" id="mod-ai-title">ถาม AI</span>
+      <button class="sheet-close" onclick="ModuleAI.close()">✕</button>
+    </div>
+    <div id="mod-ai-msgs" class="mod-ai-msgs">
+      <div id="mod-ai-empty" class="mod-ai-empty">
+        <div class="chat-empty-ico" style="margin-bottom:6px"><svg width="20" height="20"><use href="#ic-chat"/></svg></div>
+        <div class="mod-ai-empty-title" id="mod-ai-empty-title">ถามได้เลย</div>
+        <div class="mod-ai-empty-sub" id="mod-ai-empty-sub">AI รู้บริบทของหน้านี้แล้ว</div>
+        <div class="mod-ai-chips" id="mod-ai-chips"></div>
       </div>
-
-      ${tplHero(L.first)}
-      ${tplSearch()}
-      <div id="search-result">${S.searchResult ? tplResult(S.searchResult) : ''}</div>
-
-      <div class="sec-label">รางวัลข้างเคียง &amp; รางวัลอื่นๆ</div>
-      <div class="prizes-grid">
-        ${tplPrizeCell(L.near1, '🥈 ข้างเคียงที่ 1', true)}
-        ${tplPrizeCell(L.p2,    'รางวัลที่ 2')}
-        ${tplPrizeCell(L.p3,    'รางวัลที่ 3')}
-        ${tplPrizeCell(L.p4,    'รางวัลที่ 4')}
-        ${tplPrizeCell(L.p5,    'รางวัลที่ 5')}
+      <div id="mod-ai-list"></div>
+    </div>
+    <div class="mod-ai-bar">
+      <div class="mod-ai-input-row">
+        <textarea id="mod-ai-ta" class="mod-ai-ta" placeholder="พิมพ์คำถาม…" rows="1"
+          onkeydown="ModuleAI.keydown(event)" oninput="ModuleAI.taResize(this)"></textarea>
+        <button class="send-btn" id="mod-ai-send" onclick="ModuleAI.send()">
+          <svg width="15" height="15"><use href="#ic-send"/></svg>
+        </button>
       </div>
+    </div>
+  </div>
+</div>
 
-      <div class="sec-label">เลขท้าย</div>
-      <div class="prizes-grid">
-        ${tplPrizeCell(L.f3, 'เลขหน้า 3 ตัว')}
-        ${tplPrizeCell(L.b3, 'เลขท้าย 3 ตัว')}
-        ${tplPrizeCell(L.l2, 'เลขท้าย 2 ตัว')}
-      </div>`;
+<!-- SETTINGS SHEET -->
+<div id="settings-bg" class="sheet-bg" style="display:none" onclick="App.settingsBgClick(event)">
+  <div class="settings-sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title"><svg width="15" height="15"><use href="#ic-settings"/></svg>ตั้งค่า</div>
+      <button class="sheet-close" onclick="App.hideSettings()">✕</button>
+    </div>
+    <div class="settings-sec">
+      <div class="settings-sec-title">ธีมสี</div>
+      <div class="theme-row">
+        <button class="theme-opt" data-theme-opt="light" onclick="App.setTheme('light')"><svg width="18" height="18"><use href="#ic-sun"/></svg>สว่าง</button>
+        <button class="theme-opt" data-theme-opt="dark"  onclick="App.setTheme('dark')"><svg width="18" height="18"><use href="#ic-moon"/></svg>มืด</button>
+        <button class="theme-opt" data-theme-opt="auto"  onclick="App.setTheme('auto')"><svg width="18" height="18"><use href="#ic-auto"/></svg>ระบบ</button>
+      </div>
+    </div>
+    <div class="settings-sec">
+      <div class="settings-sec-title">Groq API Key — สำหรับ AI ทุกหมวด</div>
+      <input type="password" id="key-input" class="s-input" placeholder="gsk_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" spellcheck="false"/>
+      <div class="s-warn">
+        <svg width="14" height="14" style="flex-shrink:0;margin-top:1px;color:#a0800a"><use href="#ic-warn"/></svg>
+        <div class="s-warn-txt">Key เก็บใน localStorage บนอุปกรณ์นี้เท่านั้น ไม่ถูกส่งไปเซิร์ฟเวอร์ รับ key ฟรีที่ <strong>console.groq.com</strong></div>
+      </div>
+      <button class="s-save-btn" onclick="App.saveKey()">บันทึกการตั้งค่า</button>
+    </div>
+    <div class="settings-sec">
+      <div class="settings-sec-title">สถานที่ (อากาศ)</div>
+      <div class="about-row"><span class="about-label">ตำแหน่งปัจจุบัน</span><button class="s-action-btn" onclick="WeatherModule.requestLocation()">ขอพิกัด GPS</button></div>
+      <div class="about-row"><span class="about-label" style="font-size:12px;color:var(--text-3)" id="settings-location-display">ค่าเริ่มต้น: กรุงเทพฯ</span></div>
+    </div>
+    <div class="settings-sec">
+      <div class="settings-sec-title">จัดการข้อมูล</div>
+      <div class="s-toggle-row"><div><div class="s-toggle-label">ล้าง cache ข้อมูล</div><div class="s-toggle-sub">บังคับโหลดใหม่ทั้งหมด</div></div><button class="s-action-btn" onclick="App.clearCaches()">ล้าง</button></div>
+      <div class="s-toggle-row"><div><div class="s-toggle-label">รีเซ็ตแชท AI ทุกหมวด</div><div class="s-toggle-sub">ล้างบทสนทนาทั้งหมด</div></div><button class="s-action-btn danger" onclick="App.resetAllChats()">รีเซ็ต</button></div>
+    </div>
+    <div class="settings-sec">
+      <div class="settings-sec-title">เกี่ยวกับ</div>
+      <div class="about-row"><span class="about-label">เวอร์ชัน</span><span class="about-value">0.1.0</span></div>
+      <div class="about-row"><span class="about-label">โมเดล AI</span><span class="about-value" id="about-model">llama-3.3-70b-versatile</span></div>
+      <div class="about-row"><span class="about-label">ราคาทอง/น้ำมัน</span><span class="about-value">api.chnwt.dev</span></div>
+      <div class="about-row"><span class="about-label">อากาศ/AQI</span><span class="about-value">open-meteo.com (ฟรี)</span></div>
+      <div class="about-row"><span class="about-label">หวยไทย</span><span class="about-value">lotto.api.rayriffy.com</span></div>
+      <div class="about-row"><span class="about-label">หวยลาว</span><span class="about-value">Sanook (CORS Proxy)</span></div>
+    </div>
+  </div>
+</div>
 
-    bindSearch();
-  }
+</div><!-- /.app -->
 
-  function tplHero(prize) {
-    const num = prize?.number?.[0];
-    return `
-      <div class="hero-prize">
-        <div class="hero-label">🏆 รางวัลที่ 1</div>
-        <div class="hero-number${num ? '' : ' empty'}">${num || '- - - - - -'}</div>
-        <div class="hero-amount">${prize ? money(prize.amount) : 'ไม่พบข้อมูล'}</div>
-      </div>`;
-  }
+<!-- ════ SCRIPT 1: New Modules ════ -->
+<script>
+const NEW_CFG={GOLD_URL:'https://api.chnwt.dev/thai-gold-api/latest',OIL_URL:'https://api.chnwt.dev/thai-oil-api/latest',WEATHER_URL:'https://api.open-meteo.com/v1/forecast',AQI_URL:'https://air-quality-api.open-meteo.com/v1/air-quality',CORS_PROXY:'https://corsproxy.io/?',LS_FINANCE:'salak_finance_cache',LS_WEATHER:'salak_weather_cache',LS_LOCATION:'salak_location',LS_LAST_TAB:'salak_last_tab',LS_MOD_CHATS:'salak_mod_chats',LS_DAILY_AI:'salak_daily_ai',LS_RECENT_TABS:'salak_recent_tabs',LS_FAB_POS:'salak_fab_pos',CACHE_TTL:5*60*1000,DEFAULT_LAT:13.7563,DEFAULT_LON:100.5018,DEFAULT_CITY:'กรุงเทพฯ'};
 
-  function tplSearch() {
-    return `
-      <div class="search-card">
-        <div class="search-lbl">ตรวจเลข</div>
-        <div class="search-row">
-          <input
-            type="tel" inputmode="numeric" pattern="[0-9]*"
-            id="search-inp" class="search-input"
-            placeholder="กรอก 2–6 หลัก"
-            maxlength="6"
-            value="${esc(S.searchVal)}"
-          />
-          <button class="search-btn" onclick="App.doSearch()">ตรวจ</button>
-        </div>
-      </div>`;
-  }
+/* Tab metadata */
+const TAB_META={
+  home:{name:'Home',icon:'ic-home',label:'หน้าแรก'},
+  finance:{name:'การเงิน',icon:'ic-finance',label:'ราคาทอง & น้ำมัน'},
+  weather:{name:'อากาศ',icon:'ic-weather',label:'สภาพอากาศ & AQI'},
+  daily:{name:'สรุปวัน',icon:'ic-daily',label:'Daily Summary'},
+  thai:{name:'หวยไทย',icon:'ic-list',label:'สลากกินแบ่งรัฐบาล'},
+  lao:{name:'หวยลาว',icon:'ic-list',label:'ลาวพัฒนา'},
+  chat:{name:'AI Chat',icon:'ic-chat',label:'สนทนากับ AI'},
+  history:{name:'ประวัติ',icon:'ic-clock',label:'ประวัติตรวจสลาก'},
+};
 
-  function tplResult(r) {
-    if (!r) return '';
-    if (!r.ok) return `<div class="result-card warn">${esc(r.msg)}</div>`;
-    if (r.won) {
-      const rows = r.hits.map(h => `
-        <div class="result-row">
-          <span class="result-name">${esc(h.p.name)}</span>
-          <span class="result-amt">${money(h.p.amount)}</span>
-        </div>`).join('');
-      return `
-        <div class="result-card win">
-          <div class="result-win-title">🎉 เลข ${esc(r.num)} ถูกรางวัล!</div>
-          ${rows}
-        </div>`;
+const WMO={0:{th:'แจ่มใส',ico:'ic-sunny'},1:{th:'เมฆบางส่วน',ico:'ic-sunny'},2:{th:'มีเมฆ',ico:'ic-cloudy'},3:{th:'เมฆมาก',ico:'ic-cloudy'},45:{th:'หมอก',ico:'ic-cloudy'},48:{th:'หมอกเยือกแข็ง',ico:'ic-cloudy'},51:{th:'ฝนปรอยเบา',ico:'ic-rain'},53:{th:'ฝนปรอย',ico:'ic-rain'},55:{th:'ฝนปรอยหนาแน่น',ico:'ic-rain'},61:{th:'ฝนเบา',ico:'ic-rain'},63:{th:'ฝน',ico:'ic-rain'},65:{th:'ฝนหนัก',ico:'ic-rain'},80:{th:'ฝนชั่วคราวเบา',ico:'ic-rain'},81:{th:'ฝนชั่วคราว',ico:'ic-rain'},82:{th:'ฝนชั่วคราวหนัก',ico:'ic-rain'},95:{th:'พายุฟ้าคะนอง',ico:'ic-storm'},96:{th:'พายุลูกเห็บ',ico:'ic-storm'},99:{th:'พายุลูกเห็บรุนแรง',ico:'ic-storm'}};
+function aqiLevel(v){v=Number(v);if(v<=50)return{label:'คุณภาพดี',advice:'อากาศดี ออกไปทำกิจกรรมได้ตามปกติ',color:'#22c55e',border:'#bbf7d0',bg:'#f0fdf4',text:'#14532d'};if(v<=100)return{label:'ปานกลาง',advice:'ผู้ที่ไวต่อมลภาวะควรระวัง',color:'#eab308',border:'#fde68a',bg:'#fefce8',text:'#713f12'};if(v<=150)return{label:'กระทบกลุ่มเสี่ยง',advice:'กลุ่มเสี่ยงควรหลีกเลี่ยงกิจกรรมกลางแจ้ง',color:'#f97316',border:'#fed7aa',bg:'#fff7ed',text:'#7c2d12'};if(v<=200)return{label:'ไม่ดีต่อสุขภาพ',advice:'ควรสวมหน้ากากกันฝุ่นและลดเวลาอยู่นอกบ้าน',color:'#ef4444',border:'#fecaca',bg:'#fef2f2',text:'#7f1d1d'};if(v<=300)return{label:'อันตรายมาก',advice:'อย่าออกนอกบ้านโดยไม่จำเป็น สวม N95',color:'#8b5cf6',border:'#ddd6fe',bg:'#f5f3ff',text:'#4c1d95'};return{label:'อันตรายสูงสุด',advice:'อันตราย หลีกเลี่ยงการออกนอกบ้าน',color:'#78350f',border:'#92400e',bg:'#fef3c7',text:'#78350f'};}
+const DAY_TH=['อา','จ','อ','พ','พฤ','ศ','ส'];
+const MONTHS_F=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function fmtGold(v){const n=Number(String(v||'').replace(/[^0-9.]/g,''));return(isNaN(n)||v==='—'||v==='-')?(v||'—'):n.toLocaleString('th-TH');}
+function thaiToday(){const d=new Date();return `${d.getDate()} ${MONTHS_F[d.getMonth()]} ${d.getFullYear()+543}`;}
+function _tplSkel(n=3){return Array.from({length:n},(_,i)=>`<div class="skel s${i+1}" style="height:${[46,130,110,80,70][i]||70}px;border-radius:${i===0?12:16}px;margin-bottom:8px"></div>`).join('');}
+function _tplErrIdle(ico,title,desc,fn){return `<div class="err-card s1"><div class="err-icon"><svg width="26" height="26"><use href="#${ico}"/></svg></div><div class="err-title">${title}</div><div class="err-desc">${desc}</div><button class="retry-btn" onclick="${fn}"><svg width="13" height="13"><use href="#ic-refresh"/></svg> โหลดข้อมูล</button></div>`;}
+function _tplErrFail(fn,src=''){return `<div class="err-card s1"><div class="err-icon"><svg width="28" height="28"><use href="#ic-signal"/></svg></div><div class="err-title">โหลดข้อมูลไม่สำเร็จ</div><div class="err-desc">ไม่สามารถเชื่อมต่อได้${src?`<br><small style="font-size:11px;color:var(--text-3)">${src}</small>`:''}</div><button class="retry-btn" onclick="${fn}"><svg width="13" height="13"><use href="#ic-refresh"/></svg> ลองใหม่</button></div>`;}
+
+/* ══ FINANCE MODULE ══ */
+const FinanceModule={status:'idle',gold:null,oil:null,ts:0,
+  async loadIfNeeded(){if(this.status==='ok'&&(Date.now()-this.ts)<NEW_CFG.CACHE_TTL){this.render();return;}const c=this._loadCache();if(c){this.gold=c.gold;this.oil=c.oil;this.ts=c.ts;this.status='ok';this.render();}await this.fetch();},
+  async fetch(){this.status='loading';this.render();try{const[gR,oR]=await Promise.allSettled([this._get(NEW_CFG.GOLD_URL),this._get(NEW_CFG.OIL_URL)]);this.gold=gR.status==='fulfilled'?this._normGold(gR.value):null;this.oil=oR.status==='fulfilled'?this._normOil(oR.value):null;this.status=(this.gold||this.oil)?'ok':'error';this.ts=Date.now();if(this.status==='ok'){try{localStorage.setItem(NEW_CFG.LS_FINANCE,JSON.stringify({gold:this.gold,oil:this.oil,ts:this.ts}));}catch(_){}}}catch(e){console.warn('[Finance]',e);this.status='error';}this.render();if(typeof HomeModule!=='undefined')HomeModule.render();if(typeof DailyModule!=='undefined')DailyModule.refreshMini();},
+  async _get(url){let r=await fetch(url,{signal:AbortSignal.timeout(8000)}).catch(()=>null);if(!r||!r.ok)r=await fetch(NEW_CFG.CORS_PROXY+encodeURIComponent(url),{signal:AbortSignal.timeout(10000)}).catch(()=>null);if(!r||!r.ok)throw new Error('fetch failed');return r.json();},
+  _loadCache(){try{const c=JSON.parse(localStorage.getItem(NEW_CFG.LS_FINANCE)||'null');if(!c||(Date.now()-c.ts)>NEW_CFG.CACHE_TTL*2)return null;return c;}catch{return null;}},
+  _normGold(j){if(!j)return null;const r=j.response||j.data||j,p=r.price||r;return{bar:{buy:p?.gold_bar?.buy||p?.bar?.buy||p?.gold_bar_buy||'—',sell:p?.gold_bar?.sell||p?.bar?.sell||p?.gold_bar_sell||'—'},ornament:{buy:p?.gold_ornament?.buy||p?.ornament?.buy||'—',sell:p?.gold_ornament?.sell||p?.ornament?.sell||'—'},change:r.diff||r.change||null,updatedAt:r.updated_at||r.datetime||null};},
+_normOil(j){
+  if(!j) return null;
+  const res = j.response || j;
+  if(!res || typeof res !== 'object') return null;
+  const items = [];
+  // Structure 1: res.stations.{ptt|...}.products or flat
+  if(res.stations && typeof res.stations === 'object') {
+    const station = res.stations.ptt || Object.values(res.stations)[0];
+    if(station && typeof station === 'object') {
+      const products = station.products || station;
+      for(const key in products) {
+        const p = products[key];
+        if(p && typeof p === 'object') {
+          const name = p.name || p.title || key;
+          const price = p.price ?? p.value ?? p.today ?? '—';
+          if(price !== '—' || p.name) items.push({name, price, change: p.diff ?? p.change ?? null});
+        } else if(typeof p === 'string' || typeof p === 'number') {
+          items.push({name: key, price: p, change: null});
+        }
+      }
     }
-    return `<div class="result-card miss"><div class="miss-text">😔 เลข ${esc(r.num)} ไม่ถูกรางวัลงวดนี้</div></div>`;
   }
-
-  function tplPrizeCell(prize, label, wide = false) {
-    const cls = `prize-cell${wide ? ' wide' : ''}`;
-    if (!prize) return `<div class="${cls}"><div class="prize-cell-label">${label}</div><div class="prize-numbers"><span style="color:var(--text-3);font-size:12px">-</span></div></div>`;
-    const tags = (prize.number || []).map(n => `<span class="num-tag">${esc(n)}</span>`).join('');
-    return `
-      <div class="${cls}">
-        <div class="prize-cell-label">${label}</div>
-        <div class="prize-numbers">${tags || '-'}</div>
-        <div class="prize-amount">${money(prize.amount)}</div>
-      </div>`;
+  // Structure 2: flat array at top level
+  if(!items.length && Array.isArray(res)) {
+    res.forEach(p => { if(p && p.name) items.push({name: p.name, price: p.price ?? '—', change: p.diff ?? null}); });
   }
-
-  function bindSearch() {
-    const inp = document.getElementById('search-inp');
-    if (!inp) return;
-    inp.addEventListener('input', e => { S.searchVal = e.target.value; });
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') App.doSearch(); });
-  }
-
-  /* ============================================================
-     RENDER – HISTORY TAB
-     ============================================================ */
-  function renderHistory() {
-    const root = document.getElementById('history-root');
-    if (!root) return;
-
-    const h = S.searchHistory;
-    if (!h.length) {
-      root.innerHTML = `<div class="hist-empty">📋<br><br>ยังไม่มีประวัติการตรวจ<br><small>ลองตรวจเลขในหน้าหวยไทย</small></div>`;
-      return;
+  // Structure 3: direct object keys that look like oil products
+  if(!items.length) {
+    for(const key in res) {
+      const p = res[key];
+      if(p && typeof p === 'object' && (p.price !== undefined || p.name)) {
+        items.push({name: p.name || key, price: p.price ?? p.value ?? '—', change: p.diff ?? null});
+      }
     }
-
-    root.innerHTML = `
-      <button class="clear-btn" onclick="App.clearHistory()">🗑 ล้างประวัติทั้งหมด</button>
-      ${h.map(item => `
-        <div class="hist-item" onclick="App.recheck('${esc(item.num)}')">
-          <div>
-            <div class="hist-num">${esc(item.num)}</div>
-            <div class="hist-meta">งวด ${esc(item.date)} · ${ago(item.ts)}</div>
-          </div>
-          <div class="hist-badge ${item.won ? 'win' : 'miss'}">${item.won ? '🎉 ถูก' : 'ไม่ถูก'}</div>
-        </div>`).join('')}`;
   }
+  if(!items.length) return null;
+  return {items, updatedAt: res.date || res.updated_at || null};
+},
+  render(){const root=document.getElementById('finance-root');if(!root)return;if(this.status==='idle'){root.innerHTML=_tplErrIdle('ic-finance','ราคาทอง &amp; น้ำมัน','กดโหลดข้อมูลล่าสุด','FinanceModule.fetch()');return;}if(this.status==='loading'){root.innerHTML=_tplSkel(4);return;}if(this.status==='error'&&!this.gold&&!this.oil){root.innerHTML=_tplErrFail('FinanceModule.fetch()','api.chnwt.dev');return;}const g=this.gold,o=this.oil,ts=this.ts?new Date(this.ts).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'—';root.innerHTML=`<button class="mod-ai-trigger s1" onclick="ModuleAI.open('finance')"><svg width="13" height="13"><use href="#ic-chat"/></svg>ถาม AI เรื่องราคาทอง-น้ำมัน<span class="mod-ai-badge">AI</span></button>${g?`<div class="sec-label s2">ราคาทองคำ</div><div class="fin-card s2"><div class="fin-card-head"><svg width="14" height="14"><use href="#ic-gold"/></svg><span class="fin-card-title">ทองคำแท่ง 96.5%</span><span class="fin-ts"><svg width="10" height="10" style="vertical-align:-1px;margin-right:3px"><use href="#ic-time"/></svg>${ts}</span></div><div class="fin-price-grid"><div class="fin-price-cell sell"><div class="fin-price-label">ขาย</div><div class="fin-price-val">${fmtGold(g.bar.sell)}</div></div><div class="fin-price-cell buy"><div class="fin-price-label">รับซื้อ</div><div class="fin-price-val">${fmtGold(g.bar.buy)}</div></div></div>${g.change?`<div style="margin-top:8px;font-size:11px;color:var(--text-3)">เปลี่ยน <strong style="color:var(--text-2)">${Number(g.change)>0?'+':''}${g.change}</strong> บาท</div>`:''}</div><div class="fin-card s3"><div class="fin-card-head"><svg width="14" height="14"><use href="#ic-gold"/></svg><span class="fin-card-title">ทองรูปพรรณ</span></div><div class="fin-price-grid"><div class="fin-price-cell sell"><div class="fin-price-label">ขาย</div><div class="fin-price-val">${fmtGold(g.ornament.sell)}</div></div><div class="fin-price-cell buy"><div class="fin-price-label">รับซื้อ</div><div class="fin-price-val">${fmtGold(g.ornament.buy)}</div></div></div></div>`:''}
 
-  /* ============================================================
-     RENDER – CHAT
-     ============================================================ */
-  function renderChatFromState() {
-    const empty = document.getElementById('chat-empty');
-    const list  = document.getElementById('msgs-list');
-    if (!list) return;
+${o&&o.items?`<div class="sec-label s4" id="sec-oil">ราคาน้ำมัน <span style="font-size:9px;letter-spacing:0">(บาท/ลิตร)</span></div><div class="fin-oil-grid s4">${o.items.map((item,i)=>`<div class="fin-oil-cell s${Math.min(i+4,6)}"><div class="fin-oil-name">${esc(item.name)}</div><div class="fin-oil-price">${esc(String(item.price))}</div><div class="fin-oil-unit">บาท/ลิตร</div>${item.change!=null?`<div class="fin-change ${Number(item.change)>0?'up':Number(item.change)<0?'down':''}">${Number(item.change)>0?'+':''}${item.change}</div>`:''}</div>`).join('')}</div>`:''}<div class="source-note s5"><svg width="12" height="12"><use href="#ic-info"/></svg><strong>api.chnwt.dev</strong> · ${ts} · <button onclick="FinanceModule.fetch()" style="text-decoration:underline;cursor:pointer;color:var(--text-2)">รีเฟรช</button></div>`;},
+  getContext(){if(!this.gold&&!this.oil)return 'ยังไม่มีข้อมูลการเงิน';const ts=this.ts?new Date(this.ts).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'—';let ctx=`[ณ ${ts}] `;if(this.gold)ctx+=`ทองแท่งขาย=${this.gold.bar.sell}/รับซื้อ=${this.gold.bar.buy} รูปพรรณขาย=${this.gold.ornament.sell}/รับซื้อ=${this.gold.ornament.buy}`;if(this.oil&&this.oil.items)ctx+=` | น้ำมัน: ${this.oil.items.slice(0,4).map(i=>`${i.name}=${i.price}`).join(', ')} บาท/ลิตร`;return ctx;}};
 
-    list.innerHTML = '';
-    S.chatHistory.forEach(m => {
-      if      (m.role === 'user')      appendBubble('user', m.content);
-      else if (m.role === 'assistant') appendBubble('ai',   m.content);
-    });
+/* ══ WEATHER MODULE ══ */
+const WeatherModule={status:'idle',current:null,forecast:null,aqi:null,location:null,ts:0,
+  async loadIfNeeded(){if(this.status==='ok'&&(Date.now()-this.ts)<NEW_CFG.CACHE_TTL){this.render();return;}const c=this._loadCache();if(c){Object.assign(this,c);this.status='ok';this.render();}await this.fetch();},
+  requestLocation(){if(!navigator.geolocation){alert('เบราว์เซอร์ไม่รองรับ GPS');return;}navigator.geolocation.getCurrentPosition(pos=>{this.location={lat:pos.coords.latitude,lon:pos.coords.longitude,name:'ตำแหน่งของคุณ'};try{localStorage.setItem(NEW_CFG.LS_LOCATION,JSON.stringify(this.location));}catch(_){}const el=document.getElementById('settings-location-display');if(el)el.textContent=`${this.location.lat.toFixed(4)}, ${this.location.lon.toFixed(4)}`;this.fetch();},()=>alert('ไม่สามารถรับพิกัดได้'));},
+  async fetch(){this.status='loading';this.render();if(!this.location){try{this.location=JSON.parse(localStorage.getItem(NEW_CFG.LS_LOCATION)||'null')||{lat:NEW_CFG.DEFAULT_LAT,lon:NEW_CFG.DEFAULT_LON,name:NEW_CFG.DEFAULT_CITY};}catch{this.location={lat:NEW_CFG.DEFAULT_LAT,lon:NEW_CFG.DEFAULT_LON,name:NEW_CFG.DEFAULT_CITY};}}const{lat,lon}=this.location;try{const wxUrl=`${NEW_CFG.WEATHER_URL}?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum&timezone=Asia%2FBangkok&forecast_days=3`;const aqUrl=`${NEW_CFG.AQI_URL}?latitude=${lat}&longitude=${lon}&current=pm2_5,pm10,us_aqi&timezone=Asia%2FBangkok`;const[wR,aR]=await Promise.allSettled([fetch(wxUrl,{signal:AbortSignal.timeout(9000)}),fetch(aqUrl,{signal:AbortSignal.timeout(9000)})]);if(wR.status==='fulfilled'&&wR.value.ok){const d=await wR.value.json();this.current=d.current;this.forecast=d.daily;}if(aR.status==='fulfilled'&&aR.value.ok){const d=await aR.value.json();this.aqi=d.current;}this.status=this.current?'ok':'error';this.ts=Date.now();if(this.status==='ok'){try{localStorage.setItem(NEW_CFG.LS_WEATHER,JSON.stringify({current:this.current,forecast:this.forecast,aqi:this.aqi,location:this.location,ts:this.ts}));}catch(_){}}}catch(e){console.warn('[Weather]',e);this.status='error';}this.render();if(typeof HomeModule!=='undefined')HomeModule.render();if(typeof DailyModule!=='undefined')DailyModule.refreshMini();},
+  _loadCache(){try{const c=JSON.parse(localStorage.getItem(NEW_CFG.LS_WEATHER)||'null');if(!c||(Date.now()-c.ts)>NEW_CFG.CACHE_TTL*2)return null;return c;}catch{return null;}},
+  render(){const root=document.getElementById('weather-root');if(!root)return;if(this.status==='idle'){root.innerHTML=_tplErrIdle('ic-weather','สภาพอากาศ &amp; AQI','กดโหลดข้อมูลอากาศ<br><small>Open-Meteo — ไม่ต้อง API key</small>','WeatherModule.fetch()');return;}if(this.status==='loading'){root.innerHTML=_tplSkel(4);return;}if(this.status==='error'||!this.current){root.innerHTML=_tplErrFail('WeatherModule.fetch()','open-meteo.com');return;}const c=this.current,fc=this.forecast,aq=this.aqi,loc=this.location;const ts=this.ts?new Date(this.ts).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'—';const wx=WMO[c.weather_code]||{th:'ไม่ทราบ',ico:'ic-cloudy'};const aqVal=aq?.us_aqi??null,aqInfo=aqVal!=null?aqiLevel(aqVal):null;const pm25=aq?.pm2_5!=null?Math.round(aq.pm2_5):null,pm10=aq?.pm10!=null?Math.round(aq.pm10):null;let fcHtml='';if(fc?.time){fcHtml=`<div class="sec-label s4">พยากรณ์ 3 วัน</div><div class="wx-forecast-grid s4">${fc.time.slice(0,3).map((iso,i)=>{const d=new Date(iso+'T00:00:00'),wc=WMO[fc.weather_code?.[i]]||{th:'',ico:'ic-cloudy'};const tmax=fc.temperature_2m_max?.[i]!=null?Math.round(fc.temperature_2m_max[i]):'—';const tmin=fc.temperature_2m_min?.[i]!=null?Math.round(fc.temperature_2m_min[i]):'—';const rain=fc.precipitation_sum?.[i]!=null?fc.precipitation_sum[i].toFixed(1):null;const lbl=i===0?'วันนี้':i===1?'พรุ่งนี้':`${DAY_TH[d.getDay()]} ${d.getDate()}`;return `<div class="wx-fc-cell"><div class="wx-fc-day">${lbl}</div><div class="wx-fc-ico"><svg width="16" height="16"><use href="#${wc.ico}"/></svg></div><div class="wx-fc-max">${tmax}°</div><div class="wx-fc-min">${tmin}°</div>${rain!=null?`<div class="wx-fc-rain"><svg width="10" height="10"><use href="#ic-drop"/></svg>${rain}mm</div>`:''}</div>`;}).join('')}</div>`;}root.innerHTML=`<button class="mod-ai-trigger s1" onclick="ModuleAI.open('weather')"><svg width="13" height="13"><use href="#ic-chat"/></svg>ถาม AI เรื่องอากาศวันนี้<span class="mod-ai-badge">AI</span></button><div class="wx-hero s2"><div class="wx-hero-top"><div class="wx-location"><svg width="11" height="11"><use href="#ic-location"/></svg>${esc(loc?.name||NEW_CFG.DEFAULT_CITY)}</div><button class="wx-refresh-btn" onclick="WeatherModule.fetch()"><svg width="13" height="13"><use href="#ic-refresh"/></svg></button></div><div class="wx-temp-row"><div class="wx-temp">${Math.round(c.temperature_2m??0)}°</div><div class="wx-desc-col"><div class="wx-desc">${wx.th}</div><div class="wx-feels">รู้สึก ${Math.round(c.apparent_temperature??c.temperature_2m??0)}°C</div></div></div><div class="wx-detail-row"><div class="wx-detail"><svg width="12" height="12"><use href="#ic-drop"/></svg>${c.relative_humidity_2m??'—'}%</div><div class="wx-detail"><svg width="12" height="12"><use href="#ic-wind"/></svg>${c.wind_speed_10m!=null?Math.round(c.wind_speed_10m):'—'} km/h</div><div class="wx-detail"><svg width="12" height="12"><use href="#ic-time"/></svg>${ts}</div></div></div>${aqInfo?`<div class="wx-aqi-card s3" style="background:${aqInfo.bg};border-color:${aqInfo.border}"><div class="wx-aqi-num" style="color:${aqInfo.color}">${aqVal}</div><div class="wx-aqi-info"><div class="wx-aqi-label" style="color:${aqInfo.color}">AQI · ${aqInfo.label}</div><div class="wx-aqi-desc" style="color:${aqInfo.text}">${aqInfo.advice}</div><div class="wx-aqi-pm" style="color:${aqInfo.text}">${pm25!=null?`PM2.5: ${pm25} µg/m³`:''}${pm10!=null?` · PM10: ${pm10} µg/m³`:''}</div></div></div>`:''} ${fcHtml}<div class="source-note s5"><svg width="12" height="12"><use href="#ic-info"/></svg><strong>Open-Meteo</strong> · ไม่ต้อง API key · ${ts}</div>`;},
+  getContext(){if(!this.current)return 'ยังไม่มีข้อมูลอากาศ';const c=this.current,loc=this.location,ts=this.ts?new Date(this.ts).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'—';const wx=WMO[c.weather_code]||{th:'ไม่ทราบ'};let ctx=`[อากาศ ณ ${ts} — ${loc?.name||NEW_CFG.DEFAULT_CITY}] ${Math.round(c.temperature_2m)}°C รู้สึก ${Math.round(c.apparent_temperature??c.temperature_2m)}°C, ${wx.th}, ความชื้น ${c.relative_humidity_2m}%, ลม ${Math.round(c.wind_speed_10m??0)} km/h`;if(this.aqi?.us_aqi!=null){const lv=aqiLevel(this.aqi.us_aqi);ctx+=` | AQI=${this.aqi.us_aqi}(${lv.label})`;if(this.aqi.pm2_5!=null)ctx+=` PM2.5=${Math.round(this.aqi.pm2_5)}µg/m³`;}return ctx;}};
 
-    if (empty) empty.style.display = S.chatHistory.length ? 'none' : '';
-    scrollChat();
+/* ══ HOME MODULE ══ */
+const HomeModule={
+  render(){
+    const root=document.getElementById('home-root');if(!root)return;
+    const fin=FinanceModule,wx=WeatherModule;
+    const goldV=fin.status==='ok'&&fin.gold?fmtGold(fin.gold.bar.sell):null;
+    const goldSub=fin.status==='loading'?'กำลังโหลด…':fin.status==='ok'?'ขาย (แท่ง)':'แตะเพื่อโหลด';
+    const oilItem = fin.status === 'ok' && fin.oil && fin.oil.items ? (fin.oil.items.find(i => i.name.includes('ดีเซล') || i.name.toLowerCase().includes('diesel')) || fin.oil.items[0]) : null;
+    const oilV=oilItem?String(oilItem.price):null;
+    const oilSub=fin.status==='loading'?'กำลังโหลด…':oilItem?oilItem.name:'แตะเพื่อโหลด';
+    const wxV=wx.status==='ok'&&wx.current?`${Math.round(wx.current.temperature_2m)}°C`:null;
+    const wxCode=wx.status==='ok'&&wx.current?(WMO[wx.current.weather_code]||{th:'—'}).th:wx.status==='loading'?'กำลังโหลด…':'แตะเพื่อโหลด';
+    const aqiV=wx.status==='ok'&&wx.aqi?.us_aqi!=null?wx.aqi.us_aqi:null;
+    const aqInfo=aqiV!=null?aqiLevel(aqiV):null;
+    // Recent tabs row
+    const recentTabs=window._recentTabs||[];
+    const recentHtml=recentTabs.length?`<div class="recent-tab-label s1">เข้าล่าสุด</div><div class="recent-tabs-row s1">${recentTabs.map((tab,i)=>{const m=TAB_META[tab]||{name:tab,icon:'ic-home'};return `<button class="recent-tab-btn" onclick="App.switchTab('${tab}')"><svg width="13" height="13"><use href="#${m.icon}"/></svg>${m.name}</button>`;}).join('')}</div>`:'' ;
+    root.innerHTML=`<div class="home-welcome s1"><div class="home-date">${thaiToday()}</div><div class="home-title">สวัสดี วันนี้เป็นอย่างไรบ้าง?</div></div>${recentHtml}<div class="home-daily-strip s2" onclick="App.switchTab('daily')"><div><div class="home-daily-txt">สรุปประจำวัน</div><div class="home-daily-sub">ดูภาพรวมการเงิน + อากาศพร้อม AI</div></div><svg width="15" height="15"><use href="#ic-arrow-r"/></svg></div><div class="sec-label s3">หมวดหมู่</div><div class="home-grid s3"><div class="home-card" onclick="App.switchTab('finance')"><div class="home-card-head"><div class="home-card-ico"><svg width="16" height="16"><use href="#ic-gold"/></svg></div><div class="home-card-label">ราคาทอง</div></div><div class="home-card-val">${goldV||'—'}</div><div class="home-card-sub">${goldSub}</div></div><div class="home-card" onclick="App.switchTab('finance'); setTimeout(()=>App.jumpTo('sec-oil'), 180)">
+  <div class="home-card-head">
+    <div class="home-card-ico"><svg width="16" height="16"><use href="#ic-oil"/></svg></div>
+    <div class="home-card-label">น้ำมัน</div>
+  </div>
+  <div class="home-card-val">${oilV||'—'}</div>
+  <div class="home-card-sub">${oilSub}</div>
+</div><div class="home-card" onclick="App.switchTab('weather')"><div class="home-card-head"><div class="home-card-ico"><svg width="16" height="16"><use href="#ic-weather"/></svg></div><div class="home-card-label">อากาศ</div></div><div class="home-card-val">${wxV||'—'}</div><div class="home-card-sub">${wxCode}</div></div><div class="home-card" onclick="App.switchTab('weather')" ${aqInfo?`style="border-color:${aqInfo.border};background:${aqInfo.bg}"`:''} ><div class="home-card-head"><div class="home-card-ico"><svg width="16" height="16"><use href="#ic-aqi"/></svg></div><div class="home-card-label">AQI</div></div><div class="home-card-val" ${aqInfo?`style="color:${aqInfo.color}"`:''}>${aqiV||'—'}</div><div class="home-card-sub" ${aqInfo?`style="color:${aqInfo.text}"`:''}>${aqInfo?aqInfo.label:'แตะเพื่อโหลด'}</div></div><div class="home-card" onclick="App.switchTab('thai')"><div class="home-card-head"><div class="home-card-ico"><svg width="16" height="16"><use href="#ic-list"/></svg></div><div class="home-card-label">หวยไทย</div></div><div class="home-card-val">ตรวจสลาก</div><div class="home-card-sub">ผลงวดล่าสุด</div></div><div class="home-card" onclick="App.switchTab('lao')"><div class="home-card-head"><div class="home-card-ico"><svg width="16" height="16"><use href="#ic-list"/></svg></div><div class="home-card-label">หวยลาว</div></div><div class="home-card-val">ลาวพัฒนา</div><div class="home-card-sub">ดูผลล่าสุด</div></div></div><button class="mod-ai-trigger s5" onclick="ModuleAI.open('global')"><svg width="13" height="13"><use href="#ic-chat"/></svg>ถาม AI ได้เลย<span class="mod-ai-badge">AI</span></button>`;
   }
+};
 
-  function appendBubble(role, text) {
-    const empty = document.getElementById('chat-empty');
-    if (empty) empty.style.display = 'none';
+/* ══ DAILY MODULE ══ */
+const DailyModule={aiResult:null,aiBusy:false,
+  load(){try{this.aiResult=JSON.parse(localStorage.getItem(NEW_CFG.LS_DAILY_AI)||'null');}catch{this.aiResult=null;}this.render();},
+  refreshMini(){if(typeof S!=='undefined'&&S.tab==='daily')this.render();},
+  render(){const root=document.getElementById('daily-root');if(!root)return;const fin=FinanceModule,wx=WeatherModule,today=thaiToday();const aqiV=wx.aqi?.us_aqi!=null?wx.aqi.us_aqi:null,aqInfo=aqiV!=null?aqiLevel(aqiV):null;const dslItem=fin.status==='ok'&&fin.oil&&fin.oil.items?(fin.oil.items.find(i=>i.name.includes('ดีเซล'))||fin.oil.items[0]):null;root.innerHTML=`<div class="daily-hero s1"><div class="daily-hero-head"><div class="daily-hero-title">สรุปประจำวัน</div><div class="daily-hero-date">${today}</div></div><div class="daily-mini-grid"><div class="daily-mini"><div class="daily-mini-label">ทองแท่ง (ขาย)</div><div class="daily-mini-val">${fin.status==='ok'&&fin.gold?fmtGold(fin.gold.bar.sell):'—'}</div><div class="daily-mini-sub">${fin.status==='loading'?'กำลังโหลด…':fin.status==='ok'?'บาท':'ยังไม่โหลด'}</div></div><div class="daily-mini"><div class="daily-mini-label">อุณหภูมิ</div><div class="daily-mini-val">${wx.status==='ok'&&wx.current?`${Math.round(wx.current.temperature_2m)}°C`:'—'}</div><div class="daily-mini-sub">${wx.status==='ok'&&wx.current?(WMO[wx.current.weather_code]||{th:'—'}).th:wx.status==='loading'?'กำลังโหลด…':'ยังไม่โหลด'}</div></div><div class="daily-mini" ${aqInfo?`style="background:${aqInfo.bg};border-color:${aqInfo.border}"`:''}><div class="daily-mini-label">AQI วันนี้</div><div class="daily-mini-val" ${aqInfo?`style="color:${aqInfo.color}"`:''}>${aqiV||'—'}</div><div class="daily-mini-sub" ${aqInfo?`style="color:${aqInfo.text}"`:''}>${aqInfo?aqInfo.label:wx.status==='loading'?'กำลังโหลด…':'ยังไม่โหลด'}</div></div><div class="daily-mini"><div class="daily-mini-label">ดีเซล</div><div class="daily-mini-val">${dslItem?String(dslItem.price):'—'}</div><div class="daily-mini-sub">บาท/ลิตร</div></div></div></div><button class="daily-ai-btn s2" onclick="DailyModule.askAI()" ${this.aiBusy?'disabled':''}><svg width="16" height="16"><use href="#ic-chat"/></svg>${this.aiBusy?'AI กำลังสรุป…':'ให้ AI สรุปให้ฉัน'}</button>${this.aiResult?`<div class="daily-ai-result s2"><div class="daily-ai-result-head"><svg width="12" height="12"><use href="#ic-check"/></svg>สรุปโดย AI</div>${markdownLite(esc(this.aiResult))}</div>`:''}<div class="sec-label s3">ดูรายละเอียด</div><div class="daily-link-row s3"><button class="daily-link" onclick="App.switchTab('finance')"><svg width="13" height="13"><use href="#ic-finance"/></svg>การเงิน</button><button class="daily-link" onclick="App.switchTab('weather')"><svg width="13" height="13"><use href="#ic-weather"/></svg>อากาศ</button><button class="daily-link" onclick="App.switchTab('thai')"><svg width="13" height="13"><use href="#ic-list"/></svg>หวยไทย</button></div><button class="mod-ai-trigger s4" onclick="ModuleAI.open('daily')" style="margin-top:4px"><svg width="13" height="13"><use href="#ic-chat"/></svg>ถาม AI เพิ่มเติม<span class="mod-ai-badge">AI</span></button>`;},
+  async askAI(){if(typeof S==='undefined'||!S.groqKey){alert('กรุณาตั้งค่า Groq API Key ก่อน (กด ⚙️)');return;}this.aiBusy=true;this.render();const prompt=`วันนี้: ${thaiToday()}\nการเงิน: ${FinanceModule.getContext()}\nอากาศ: ${WeatherModule.getContext()}\n\nสรุปภาพรวมวันนี้สั้นๆ อ่านง่าย พร้อมคำแนะนำเล็กน้อย`;try{const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${S.groqKey}`},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:512,temperature:0.6,messages:[{role:'system',content:'คุณคือ AI ผู้ช่วยประจำวัน ตอบภาษาไทย กระชับ อ่านง่าย ห้ามแต่งข้อมูลที่ไม่มี'},{role:'user',content:prompt}]})});if(!res.ok)throw new Error(`HTTP ${res.status}`);const data=await res.json();const reply=data?.choices?.[0]?.message?.content;if(!reply)throw new Error('ไม่ได้รับข้อมูล');this.aiResult=reply;try{localStorage.setItem(NEW_CFG.LS_DAILY_AI,JSON.stringify(reply));}catch(_){}}catch(e){this.aiResult=`เกิดข้อผิดพลาด: ${e.message}`;}this.aiBusy=false;this.render();}};
 
-    const list = document.getElementById('msgs-list');
-    if (!list) return;
+/* ══ MODULE AI ══ */
+const ModuleAI={currentCtx:'global',histories:{},busy:false,
+  CTX:{finance:{title:'AI ด้านการเงิน',badge:'การเงิน',emptyTitle:'ถามเรื่องราคาทอง-น้ำมัน',emptySub:'AI รู้ราคาปัจจุบันแล้ว',chips:['ราคาทองตอนนี้เท่าไหร่?','ทองแท่งกับรูปพรรณต่างกันอย่างไร?','น้ำมันแบบไหนคุ้มสุด?','ควรซื้อทองตอนนี้ไหม?'],sys:ctx=>`คุณคือผู้ช่วย AI ด้านราคาทองและน้ำมัน ตอบภาษาไทย กระชับ ตรงประเด็น\nข้อมูลล่าสุด:\n${ctx}\nห้ามแต่งราคา ไม่แนะนำให้ซื้อขายโดยตรง`},weather:{title:'AI ด้านอากาศ',badge:'อากาศ',emptyTitle:'ถามเรื่องอากาศวันนี้',emptySub:'AI รู้ข้อมูลอากาศและ AQI แล้ว',chips:['วันนี้ออกไปวิ่งได้ไหม?','ควรพกร่มไปไหม?','PM2.5 วันนี้เป็นอย่างไร?','อากาศพรุ่งนี้เป็นอย่างไร?'],sys:ctx=>`คุณคือผู้ช่วย AI ด้านสภาพอากาศ ตอบภาษาไทย กระชับ เป็นมิตร\nข้อมูลล่าสุด:\n${ctx}\nห้ามแต่งข้อมูล`},daily:{title:'AI สรุปวัน',badge:'สรุปวัน',emptyTitle:'ถามเกี่ยวกับวันนี้',emptySub:'AI รู้ข้อมูลการเงินและอากาศแล้ว',chips:['วันนี้ควรพกร่มไหม?','ราคาทองวันนี้เป็นอย่างไร?','อากาศเหมาะออกกำลังกายไหม?','สรุปภาพรวมวันนี้ให้หน่อย'],sys:ctx=>`คุณคือผู้ช่วย AI สรุปประจำวัน ตอบภาษาไทย กระชับ อ่านง่าย\nบริบทวันนี้:\n${ctx}\nตอบตรงประเด็น ห้ามแต่งข้อมูล`},global:{title:'AI ผู้ช่วย',badge:'AI',emptyTitle:'ถามได้ทุกเรื่อง',emptySub:'AI รู้ข้อมูลจากทุกหมวดที่โหลดแล้ว',chips:['วันนี้เป็นอย่างไรบ้าง?','ราคาทองวันนี้?','อากาศวันนี้ดีไหม?','แนะนำอะไรวันนี้?'],sys:ctx=>`คุณคือผู้ช่วย AI อเนกประสงค์ ตอบภาษาไทย กระชับ เป็นมิตร\nข้อมูลที่มี:\n${ctx}\nถ้าข้อมูลไม่พอให้แจ้งผู้ใช้ไปโหลด`}},
+  open(ctx='global'){this.currentCtx=ctx;if(!this.histories[ctx])this.histories[ctx]=[];const cfg=this.CTX[ctx];document.getElementById('mod-ai-ctx-badge').textContent=cfg.badge;document.getElementById('mod-ai-title').textContent=cfg.title;document.getElementById('mod-ai-empty-title').textContent=cfg.emptyTitle;document.getElementById('mod-ai-empty-sub').textContent=cfg.emptySub;const chipsEl=document.getElementById('mod-ai-chips');if(chipsEl)chipsEl.innerHTML=cfg.chips.map(c=>`<button class="chip" onclick="ModuleAI.suggest('${c.replace(/'/g,"\\'")}' )">${c}</button>`).join('');const emptyEl=document.getElementById('mod-ai-empty'),listEl=document.getElementById('mod-ai-list');if(emptyEl)emptyEl.style.display=this.histories[ctx].length?'none':'';if(listEl){listEl.innerHTML='';this.histories[ctx].forEach(m=>this._bubble(m.role,m.content));}const bg=document.getElementById('mod-ai-bg');if(bg)bg.style.display='flex';document.body.style.overflow='hidden';setTimeout(()=>{const ta=document.getElementById('mod-ai-ta');if(ta)ta.focus();},200);this._scroll();},
+  close(){const bg=document.getElementById('mod-ai-bg');if(bg)bg.style.display='none';document.body.style.overflow='';},
+  bgClick(e){if(e.target===document.getElementById('mod-ai-bg'))this.close();},
+  suggest(text){const ta=document.getElementById('mod-ai-ta');if(ta){ta.value=text;this.taResize(ta);}this.send();},
+  async send(){const ta=document.getElementById('mod-ai-ta');const text=ta?.value?.trim()||'';if(!text||this.busy)return;if(typeof S==='undefined'||!S.groqKey){this._bubble('sys','<svg width="13" height="13" style="vertical-align:-2px"><use href="#ic-warn"/></svg> กรุณาตั้งค่า Groq API Key ก่อน — กด ⚙️');return;}if(ta){ta.value='';ta.style.height='auto';}const ctx=this.currentCtx;if(!this.histories[ctx])this.histories[ctx]=[];const emptyEl=document.getElementById('mod-ai-empty');if(emptyEl)emptyEl.style.display='none';this.histories[ctx].push({role:'user',content:text});this._bubble('user',text);this.busy=true;const sendBtn=document.getElementById('mod-ai-send');if(sendBtn)sendBtn.disabled=true;showTyping('mod-ai-list');const parts=[`[วันที่: ${thaiToday()}]`];if(['finance','daily','global'].includes(ctx))parts.push('การเงิน: '+FinanceModule.getContext());if(['weather','daily','global'].includes(ctx))parts.push('อากาศ: '+WeatherModule.getContext());const dataCtx=parts.join('\n');try{const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${S.groqKey}`},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:768,temperature:0.7,messages:[{role:'system',content:this.CTX[ctx].sys(dataCtx)},...this.histories[ctx].slice(-12)]})});removeTyping('mod-ai-list');if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||`HTTP ${res.status}`);}const data=await res.json();const reply=data?.choices?.[0]?.message?.content;if(!reply)throw new Error('ไม่ได้รับข้อมูล');this.histories[ctx].push({role:'assistant',content:reply});this._bubble('ai',reply);try{const all=JSON.parse(localStorage.getItem(NEW_CFG.LS_MOD_CHATS)||'{}');all[ctx]=this.histories[ctx].slice(-20);localStorage.setItem(NEW_CFG.LS_MOD_CHATS,JSON.stringify(all));}catch(_){}}catch(e){removeTyping('mod-ai-list');this.histories[ctx].pop();this._bubble('sys',`ข้อผิดพลาด: ${esc(e.message)}`);}this.busy=false;if(sendBtn)sendBtn.disabled=false;this._scroll();},
+  _bubble(role,text){const list=document.getElementById('mod-ai-list');if(!list)return;const el=document.createElement('div');el.className=`msg ${role}`;if(role==='user')el.innerHTML=`<div class="bubble">${esc(text)}</div><div class="avatar" style="background:var(--text-1);color:var(--bg)">ฉัน</div>`;else if(role==='ai')el.innerHTML=`<div class="avatar">AI</div><div class="bubble">${markdownLite(esc(text))}</div>`;else{el.className='msg sys';el.innerHTML=`<div class="bubble">${text}</div>`;}list.appendChild(el);this._scroll();},
+  _scroll(){const el=document.getElementById('mod-ai-msgs');if(el)requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;});},
+  keydown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();this.send();}},
+  taResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,90)+'px';},
+  loadHistories(){try{this.histories=JSON.parse(localStorage.getItem(NEW_CFG.LS_MOD_CHATS)||'{}')||{};}catch{this.histories={};}}};
+</script>
 
-    const el = document.createElement('div');
-    el.className = `msg ${role}`;
+<!-- ════ SCRIPT 2: Lottery + App + Init ════ -->
+<script>
+const CFG={LOTTERY_URL:'https://lotto.api.rayriffy.com/latest',LOTTERY_HIST:'https://lotto.api.rayriffy.com/',LAO_PROXY:'https://corsproxy.io/?',LAO_TARGET:'https://www.sanook.com/news/laolotto/',GROQ_URL:'https://api.groq.com/openai/v1/chat/completions',GROQ_MODEL:'llama-3.3-70b-versatile',LS_KEY:'salak_groq_key',LS_HISTORY:'salak_search_history',LS_CHAT:'salak_chat_history',LS_THEME:'salak_theme'};
+const MONTHS_SHORT=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const LAO_PRIZES={main:{label:'รางวัลที่ 1 (6 ตัว)',amount:'≈ 600 ล้านกีบ'},four:{label:'เลขท้าย 4 ตัว',amount:'≈ 600,000 กีบ'},three:{label:'เลขท้าย 3 ตัว',amount:'≈ 60,000 กีบ'},two:{label:'เลขท้าย 2 ตัว',amount:'≈ 6,000 กีบ'}};
+const S={tab:'home',lotteryStatus:'loading',lottery:null,selectedThaiDate:null,laoStatus:'idle',laoData:null,searchVal:'',searchResult:null,chatHistory:[],chatBusy:false,searchHistory:[],groqKey:'',theme:'auto'};
+/* Recent tabs state */
+window._recentTabs=[];
+function _pushRecentTab(tab){if(tab==='home')return;const arr=window._recentTabs.filter(t=>t!==tab);arr.unshift(tab);window._recentTabs=arr.slice(0,5);try{localStorage.setItem(NEW_CFG.LS_RECENT_TABS,JSON.stringify(window._recentTabs));}catch(_){}}
+function _loadRecentTabs(){try{window._recentTabs=JSON.parse(localStorage.getItem(NEW_CFG.LS_RECENT_TABS)||'[]');}catch{window._recentTabs=[];}}
 
-    if (role === 'user') {
-      el.innerHTML = `
-        <div class="bubble">${esc(text)}</div>
-        <div class="avatar" style="background:var(--black);color:var(--white);font-size:11px">ฉัน</div>`;
-    } else if (role === 'ai') {
-      el.innerHTML = `
-        <div class="avatar">AI</div>
-        <div class="bubble">${markdownLite(esc(text))}</div>`;
+function applyTheme(theme){S.theme=theme;const dark=theme==='dark'?true:theme==='light'?false:window.matchMedia('(prefers-color-scheme: dark)').matches;document.body.classList.toggle('theme-dark',dark);document.querySelectorAll('.theme-opt').forEach(b=>b.classList.toggle('active',b.dataset.themeOpt===theme));localStorage.setItem(CFG.LS_THEME,theme);}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto')applyTheme('auto');});
+
+/* Update header logo + home button state */
+/* Update header logo + home button state */
+function updateHeader(tab){
+  const brandEl = document.getElementById('logo-brand');
+  const pageEl = document.getElementById('logo-page'); // ตัวนี้จะไม่ค่อยได้ใช้แล้ว
+  const homeBtn = document.getElementById('home-btn');
+  const meta = TAB_META[tab] || {name: tab};
+
+  // 1. เปลี่ยนชื่อในโลโก้ตามหมวดหมู่ (ใช้สไตล์เดิมของหน้าหลัก)
+  if(tab === 'home') {
+    brandEl.innerHTML = `สลาก<span class="logo-x">×</span><span class="logo-ai">AI</span>`;
+  } else {
+    // เอาชื่อหมวดหมู่จาก TAB_META มาใส่แทนคำว่า "สลาก"
+    brandEl.innerHTML = `${meta.name}<span class="logo-x">×</span><span class="logo-ai">AI</span>`;
+  }
+  
+  // ตรวจสอบให้แน่ใจว่าแสดง logo-brand เสมอ (เพราะเราจะใช้ตัวเดียวทำทุกหน้า)
+  if (brandEl) brandEl.style.display = '';
+  if (pageEl) pageEl.style.display = 'none';
+
+  // 2. ซ่อนปุ่ม Home ถ้าอยู่ที่หน้าหลัก (tab === 'home')
+  if(homeBtn) {
+    if(tab === 'home') {
+      homeBtn.style.display = 'none';
     } else {
-      el.className = 'msg sys';
-      el.innerHTML = `<div class="bubble">${text}</div>`;
+      homeBtn.style.display = 'flex';
     }
-
-    list.appendChild(el);
   }
+}
+function genThaiDates(count=8){const out=[];const now=new Date();let y=now.getFullYear(),m=now.getMonth();for(let safety=0;out.length<count&&safety<30;safety++){[[y,m,16],[y,m,1]].forEach(([yr,mo,day])=>{const d=new Date(yr,mo,day);if(d<=now&&out.length<count){out.push({iso:`${yr}-${String(mo+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`,label:`${day} ${MONTHS_SHORT[mo]} ${yr+543}`,latest:false});}});m--;if(m<0){m=11;y--;}}if(out.length)out[0].latest=true;return out;}
+function genLaoDates(count=5){const LAO_DAYS=[1,3,6];const out=[];const d=new Date();d.setHours(0,0,0,0);for(let safety=0;out.length<count&&safety<60;safety++){if(LAO_DAYS.includes(d.getDay())){const y=d.getFullYear(),mo=d.getMonth(),dy=d.getDate();const DN=['อา','จ','อ','พ','พฤ','ศ','ส'];out.push({iso:`${y}-${String(mo+1).padStart(2,'0')}-${String(dy).padStart(2,'0')}`,label:`${DN[d.getDay()]} ${dy} ${MONTHS_SHORT[mo]}`});}d.setDate(d.getDate()-1);}return out;}
+async function fetchLottery(dateIso){S.lotteryStatus='loading';renderLottery();try{let targetUrl=CFG.LOTTERY_URL;if(dateIso){const[yr,mo,dy]=dateIso.split('-');const apiId=`${dy}${mo}${parseInt(yr,10)+543}`;targetUrl=`${CFG.LOTTERY_HIST}${apiId}`;}let res=await fetch(targetUrl).catch(()=>null);if(!res||!res.ok){const pUrl='https://corsproxy.io/?'+encodeURIComponent(targetUrl);res=await fetch(pUrl).catch(()=>null);}if(!res||!res.ok){if(dateIso)throw new Error('HIST_NOT_FOUND');throw new Error('FETCH_FAILED');}const json=await res.json();if(!json||!json.response)throw new Error('FETCH_FAILED');S.lottery=normalizeLottery(json.response);S.lotteryStatus='ok';}catch(e){console.warn('[Thai]',e.message);S.lotteryStatus=e.message==='HIST_NOT_FOUND'?'date_missing':'error';S.lottery=null;}renderLottery();}
+function normalizeLottery(raw){if(!raw)return null;const map={},all=[];const ALIAS={prizeFirst:'1st',prizeFirstNear:'near1st',prizeSecond:'2nd',prizeThird:'3rd',prizeForth:'4th',prizeFifth:'5th',runningNumberFrontThree:'front3',runningNumberBackThree:'back3',runningNumberBackTwo:'last2',near1st:'near1st','1st':'1st','2nd':'2nd','3rd':'3rd','4th':'4th','5th':'5th',front3:'front3',back3:'back3',last2:'last2',first3f:'front3',first3b:'back3'};const store=(p,id,amt)=>{const k=ALIAS[id]||id;const item={id:k,name:p.name,number:p.number,amount:amt};map[k]=item;all.push(item);};(raw.prizes||[]).forEach(p=>store(p,p.id,p.reward??p.amount));(raw.runningNumbers||[]).forEach(p=>store(p,p.id,p.reward??p.amount));if(!all.length)(raw.prizes||[]).forEach(p=>store(p,p.id,p.amount));return{dateTH:raw.date||'-',prizes:all,map,first:map['1st'],near1:map['near1st'],p2:map['2nd'],p3:map['3rd'],p4:map['4th'],p5:map['5th'],f3:map['front3'],b3:map['back3'],l2:map['last2']};}
+async function fetchLaoLotto(){S.laoStatus='loading';S.laoData=null;renderLao();try{const pUrl=CFG.LAO_PROXY+encodeURIComponent(CFG.LAO_TARGET);const ctrl=new AbortController();const tid=setTimeout(()=>ctrl.abort(),18000);const res=await fetch(pUrl,{signal:ctrl.signal});clearTimeout(tid);if(!res.ok)throw new Error(`Proxy HTTP ${res.status}`);const html=await res.text();if(!html||html.length<500)throw new Error('Empty');const parser=new DOMParser();const doc=parser.parseFromString(html,'text/html');const bodyTxt=doc.body?.innerText||doc.body?.textContent||html;let date='-';for(const sel of['h1','.title-news','.news-title','h2','.title']){const el=doc.querySelector(sel);if(el){const t=el.textContent.trim();if(t.length>5&&t.length<120){date=t;break;}}}const six6=[...bodyTxt.matchAll(/(?<!\d)(\d{6})(?!\d)/g)].map(m=>m[1]).filter(n=>n!=='000000');const five5=[...bodyTxt.matchAll(/(?<!\d)(\d{5})(?!\d)/g)].map(m=>m[1]).filter(n=>n!=='00000');const main=six6[0]||five5[0]||null;if(!main)throw new Error('Numbers not found');S.laoData={date,main,five:main.slice(-5),four:main.slice(-4),three:main.slice(-3),two:main.slice(-2),allSix:six6.slice(0,3),confident:true};S.laoStatus='ok';}catch(e){console.warn('[Lao]',e.message);S.laoStatus='error';}renderLao();}
+function checkNumber(raw){const num=(raw||'').replace(/\D/g,'').trim();if(!num)return{ok:false,msg:'กรุณากรอกตัวเลข'};if(num.length<2)return{ok:false,msg:'กรอกอย่างน้อย 2 หลัก'};if(num.length>6)return{ok:false,msg:'กรอกได้สูงสุด 6 หลัก'};const L=S.lottery;if(!L)return{ok:false,msg:'ยังไม่มีข้อมูลผลหวย'};const hits=[];L.prizes.forEach(p=>{if(!Array.isArray(p.number))return;if(['1st','2nd','3rd','4th','5th','near1st'].includes(p.id))if(num.length===6&&p.number.includes(num))hits.push({p,matched:num});if(p.id==='front3')if(num.length>=3&&p.number.includes(num.slice(0,3)))hits.push({p,matched:num.slice(0,3)});if(p.id==='back3')if(num.length>=3&&p.number.includes(num.slice(-3)))hits.push({p,matched:num.slice(-3)});if(p.id==='last2')if(num.length>=2&&p.number.includes(num.slice(-2)))hits.push({p,matched:num.slice(-2)});});return{ok:true,num,hits,won:hits.length>0};}
+function renderLottery(){const root=document.getElementById('lottery-root');if(!root)return;const dates=genThaiDates(8);const dpHtml=`<div class="date-picker-row s1">${dates.map((d,i)=>`<button class="date-pill${i===0&&!S.selectedThaiDate?' active':S.selectedThaiDate===d.iso?' active':''}" onclick="App.loadThaiDate('${d.iso}',${i===0})">${i===0?'<span class="pulse-dot live"></span>':'<svg width="10" height="10"><use href="#ic-cal"/></svg>'}${d.label}</button>`).join('')}</div>`;if(S.lotteryStatus==='loading'){root.innerHTML=dpHtml+`<div class="skel s2" style="height:126px;border-radius:16px;margin-bottom:10px"></div><div class="skel s3" style="height:80px;border-radius:12px;margin-bottom:8px"></div><div class="skel s4" style="height:80px;border-radius:12px"></div>`;return;}if(S.lotteryStatus==='date_missing'){root.innerHTML=dpHtml+`<div class="err-card s2"><div class="err-icon" style="font-size:32px;margin-bottom:12px">📅</div><div class="err-title">ไม่พบข้อมูลของงวดนี้</div><div class="err-desc">API ยังไม่อัปเดตข้อมูล</div><button class="retry-btn" onclick="App.loadThaiDate(null,true)">กลับไปงวดล่าสุด</button></div>`;return;}if(S.lotteryStatus==='error'){root.innerHTML=dpHtml+`<div class="err-card s2"><div class="err-icon"><svg width="28" height="28"><use href="#ic-signal"/></svg></div><div class="err-title">โหลดข้อมูลไม่สำเร็จ</div><div class="err-desc">ไม่สามารถเชื่อมต่อได้<br><small style="font-size:11px;color:var(--text-3)">lotto.api.rayriffy.com</small></div><button class="retry-btn" onclick="App.loadThaiDate(null,true)"><svg width="13" height="13"><use href="#ic-refresh"/></svg> ลองใหม่</button></div>`;return;}const L=S.lottery;if(!L){root.innerHTML=dpHtml+`<div class="err-card"><div class="err-title">ไม่พบข้อมูล</div></div>`;return;}root.innerHTML=`${dpHtml}<div id="sec-hero">${tplHero(L.first,L.dateTH)}</div>${tplSearch()}<div id="search-result">${S.searchResult?tplResult(S.searchResult):''}</div><div class="sec-label s4" id="sec-secondary">รางวัลรอง &amp; ข้างเคียง</div><div class="prizes-grid">${tplPrize(L.near1,'ข้างเคียงรางวัลที่ 1',true,'s4')}${tplPrize(L.p2,'รางวัลที่ 2',false,'s5')}${tplPrize(L.p3,'รางวัลที่ 3',false,'s5')}${tplPrize(L.p4,'รางวัลที่ 4',false,'s6')}${tplPrize(L.p5,'รางวัลที่ 5',false,'s6')}</div><div class="sec-label s5" id="sec-tail">เลขท้าย</div><div class="prizes-grid">${tplPrize(L.f3,'เลขหน้า 3 ตัว',false,'s5')}${tplPrize(L.b3,'เลขท้าย 3 ตัว',false,'s5')}${tplPrize(L.l2,'เลขท้าย 2 ตัว',false,'s6')}</div>`;bindSearch();}
+function tplHero(prize,dateTH){const num=prize?.number?.[0];const chars=num?num.split('').map((c,i)=>`<span class="num-char" style="animation-delay:${0.05+i*0.06}s">${c}</span>`).join(''):'— — — — — —';return `<div class="hero-prize s2"><div class="hero-label">รางวัลที่ 1<span class="hero-label-line"></span>${prize?money(prize.amount):''}</div><div class="hero-number${num?'':' empty'}">${chars}</div>${dateTH?`<div class="hero-sub">งวด ${esc(dateTH)}</div>`:''}</div>`;}
+function tplSearch(){return `<div class="search-card s3"><div class="search-lbl">ตรวจเลข</div><div class="search-row"><input type="tel" inputmode="numeric" pattern="[0-9]*" id="search-inp" class="search-input" placeholder="2–6 หลัก" maxlength="6" value="${esc(S.searchVal)}"/><button class="search-btn" onclick="App.doSearch()">ตรวจ</button></div><div class="quick-nav"><button class="qn-btn" onclick="App.jumpTo('sec-hero')"><svg width="10" height="10"><use href="#ic-list"/></svg>ข้างเคียง 1</button><button class="qn-btn" onclick="App.jumpTo('sec-secondary')">รางวัลรอง</button><button class="qn-btn" onclick="App.jumpTo('sec-tail')">เลขท้าย</button><button class="qn-btn" onclick="App.jumpToTarget('back3')">ท้าย 3</button><button class="qn-btn" onclick="App.jumpToTarget('last2')">ท้าย 2</button></div></div>`;}
+function tplResult(r){if(!r)return '';if(!r.ok)return `<div class="result-card warn">${esc(r.msg)}</div>`;if(r.won){const rows=r.hits.map(h=>`<div class="result-row"><span class="result-name">${esc(h.p.name)}</span><span class="result-amt">${money(h.p.amount)}</span></div>`).join('');return `<div class="result-card win"><div class="result-win-title"><svg width="16" height="16" style="flex-shrink:0"><use href="#ic-check"/></svg>เลข ${esc(r.num)} ถูกรางวัล</div>${rows}</div>`;}return `<div class="result-card miss"><div class="miss-text">เลข ${esc(r.num)} ไม่ถูกรางวัลงวดนี้</div></div>`;}
+function tplPrize(prize,label,wide,sc){const cls=`prize-cell${wide?' wide':''} ${sc||''}`;if(!prize)return `<div class="${cls}"><div class="prize-cell-label">${label}</div><div class="prize-numbers"><span style="color:var(--text-3);font-size:12px">—</span></div></div>`;const tags=(prize.number||[]).map(n=>`<span class="num-tag">${esc(n)}</span>`).join('');return `<div class="${cls}" id="target-${prize.id}"><div class="prize-cell-label">${label}</div><div class="prize-numbers">${tags||'—'}</div><div class="prize-amount">${money(prize.amount)}</div></div>`;}
+function bindSearch(){const inp=document.getElementById('search-inp');if(!inp)return;inp.addEventListener('input',e=>{S.searchVal=e.target.value;});inp.addEventListener('keydown',e=>{if(e.key==='Enter')App.doSearch();});}
+function renderLao(){const root=document.getElementById('lao-root');if(!root)return;const laoDates=genLaoDates(5);const ldp=`<div class="date-picker-row s1">${laoDates.map((d,i)=>`<button class="date-pill${i===0?' active':''}" style="pointer-events:${i===0?'auto':'none'};opacity:${i===0?1:0.55}">${i===0?'<span class="pulse-dot live"></span>':'<svg width="10" height="10"><use href="#ic-cal"/></svg>'}${d.label}</button>`).join('')}</div>`;if(S.laoStatus==='idle'){root.innerHTML=`${ldp}<div class="err-card s2"><div class="err-icon"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><text x="12" y="16.5" text-anchor="middle" font-size="9.5" font-weight="700" stroke="none" fill="currentColor">LA</text></svg></div><div class="err-title">หวยลาวพัฒนา</div><div class="err-desc">กดโหลดเพื่อดึงข้อมูลล่าสุด<br><small style="font-size:11px">ผ่าน Sanook / CORS Proxy</small></div><button class="retry-btn" onclick="loadLao()"><svg width="13" height="13"><use href="#ic-refresh"/></svg> โหลดผล</button></div>`;return;}if(S.laoStatus==='loading'){root.innerHTML=`${ldp}<div class="skel s2" style="height:110px;border-radius:16px;margin-bottom:10px"></div><div class="skel s3" style="height:74px;border-radius:12px;margin-bottom:8px"></div><div class="skel s4" style="height:74px;border-radius:12px"></div>`;return;}if(S.laoStatus==='error'){root.innerHTML=`${ldp}<div class="err-card s2"><div class="err-icon"><svg width="28" height="28"><use href="#ic-signal"/></svg></div><div class="err-title">โหลดหวยลาวไม่สำเร็จ</div><div class="err-desc">CORS Proxy อาจจำกัด<br><small style="font-size:11px;color:var(--text-3)">corsproxy.io → sanook.com</small></div><button class="retry-btn" onclick="loadLao()"><svg width="13" height="13"><use href="#ic-refresh"/></svg> ลองใหม่</button></div>`;return;}const D=S.laoData;if(!D)return;const chars=D.main!=='-'?D.main.split('').map((c,i)=>`<span class="num-char" style="animation-delay:${0.05+i*0.07}s">${c}</span>`).join(''):'— — — — — —';root.innerHTML=`${ldp}<div class="hero-prize s2"><div class="hero-label">หวยลาวพัฒนา<span class="hero-label-line"></span>${LAO_PRIZES.main.amount}</div><div class="hero-number${!D.main||D.main==='-'?' empty':''}">${chars}</div>${D.date!=='-'?`<div class="hero-sub">${esc(D.date).slice(0,80)}</div>`:''}</div><div class="sec-label s3">รางวัลแต่ละหมวด</div><div class="prizes-grid"><div class="prize-cell s3"><div class="prize-cell-label">${LAO_PRIZES.four.label}</div><div class="prize-numbers">${D.four&&D.four!=='-'?`<span class="num-tag">${esc(D.four)}</span>`:'<span style="color:var(--text-3);font-size:12px">—</span>'}</div><div class="prize-amount">${LAO_PRIZES.four.amount}</div></div><div class="prize-cell s3"><div class="prize-cell-label">${LAO_PRIZES.three.label}</div><div class="prize-numbers">${D.three&&D.three!=='-'?`<span class="num-tag">${esc(D.three)}</span>`:'<span style="color:var(--text-3);font-size:12px">—</span>'}</div><div class="prize-amount">${LAO_PRIZES.three.amount}</div></div><div class="prize-cell s4"><div class="prize-cell-label">${LAO_PRIZES.two.label}</div><div class="prize-numbers">${D.two&&D.two!=='-'?`<span class="num-tag">${esc(D.two)}</span>`:'<span style="color:var(--text-3);font-size:12px">—</span>'}</div><div class="prize-amount">${LAO_PRIZES.two.amount}</div></div><div class="prize-cell s4"><div class="prize-cell-label">เลขทั้งชุด</div><div class="prize-numbers">${D.allSix.length?D.allSix.map(n=>`<span class="num-tag">${esc(n)}</span>`).join(''):'<span style="color:var(--text-3);font-size:12px">—</span>'}</div><div class="prize-amount">${LAO_PRIZES.main.amount}</div></div></div><div class="source-note s5"><svg width="12" height="12"><use href="#ic-info"/></svg>จำนวนเงินรางวัลเป็นค่าโดยประมาณ หน่วย กีบ · ข้อมูลจาก Sanook · <button onclick="loadLao()" style="text-decoration:underline;font-size:11px;cursor:pointer;color:var(--text-2)">รีเฟรช</button></div>`;}
+function loadLao(){fetchLaoLotto();}
+function renderHistory(){const root=document.getElementById('history-root');if(!root)return;const h=S.searchHistory;if(!h.length){root.innerHTML=`<div class="hist-empty"><div class="hist-empty-ico"><svg width="20" height="20"><use href="#ic-clock"/></svg></div>ยังไม่มีประวัติการตรวจ<br><small>ลองตรวจเลขในหน้าหวยไทย</small></div>`;return;}root.innerHTML=`<button class="clear-btn" onclick="App.clearHistory()"><svg width="12" height="12"><use href="#ic-trash"/></svg> ล้างประวัติทั้งหมด</button>${h.map((item,i)=>`<div class="hist-item${i<6?' s'+Math.min(i+1,6):''}" onclick="App.recheck('${esc(item.num)}')"><div><div class="hist-num">${esc(item.num)}</div><div class="hist-meta">งวด ${esc(item.date)} · ${ago(item.ts)}</div></div><div class="hist-badge ${item.won?'win':'miss'}">${item.won?'ถูก':'ไม่ถูก'}</div></div>`).join('')}`;}
+function renderChatFromState(){const empty=document.getElementById('chat-empty');const list=document.getElementById('msgs-list');if(!list)return;list.innerHTML='';S.chatHistory.forEach(m=>{if(m.role==='user')appendBubble('user',m.content,'msgs-list');else if(m.role==='assistant')appendBubble('ai',m.content,'msgs-list');});if(empty)empty.style.display=S.chatHistory.length?'none':'';scrollChat();}
+function appendBubble(role,text,listId='msgs-list'){const empty=document.getElementById('chat-empty');if(listId==='msgs-list'&&empty)empty.style.display='none';const list=document.getElementById(listId);if(!list)return;const el=document.createElement('div');el.className=`msg ${role}`;if(role==='user')el.innerHTML=`<div class="bubble">${esc(text)}</div><div class="avatar" style="background:var(--text-1);color:var(--bg)">ฉัน</div>`;else if(role==='ai')el.innerHTML=`<div class="avatar">AI</div><div class="bubble">${markdownLite(esc(text))}</div>`;else{el.className='msg sys';el.innerHTML=`<div class="bubble">${text}</div>`;}list.appendChild(el);}
+function showTyping(listId='msgs-list'){const tid=listId==='msgs-list'?'typing-el':'mod-typing-el';const ex=document.getElementById(tid);if(ex)ex.remove();const list=document.getElementById(listId);if(!list)return;const el=document.createElement('div');el.id=tid;el.className='msg ai';el.innerHTML=`<div class="avatar">AI</div><div class="bubble" style="padding:13px 16px"><div class="typing"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span></div></div>`;list.appendChild(el);const sc=listId==='msgs-list'?document.getElementById('chat-msgs'):document.getElementById('mod-ai-msgs');if(sc)requestAnimationFrame(()=>{sc.scrollTop=sc.scrollHeight;});}
+function removeTyping(listId='msgs-list'){const tid=listId==='msgs-list'?'typing-el':'mod-typing-el';const el=document.getElementById(tid);if(el)el.remove();}
+function scrollChat(){const el=document.getElementById('chat-msgs');if(el)requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;});}
+const SYSTEM_PROMPT=`คุณคือผู้ช่วย AI เชี่ยวชาญเรื่องสลากกินแบ่งรัฐบาลไทย\nตอบภาษาไทยเสมอ กระชับ ตรงประเด็น ไม่ฟุ้ม\nห้ามแต่งตัวเลขผลรางวัลเอง ถ้าถามผลล่าสุดให้แนะนำไปที่แท็บ "หวยไทย"\n• ออกผลวันที่ 1 และ 16 ของทุกเดือน\n• รางวัลที่ 1 = 6,000,000 บาท · รางวัลที่ 2 = 200,000 · รางวัลที่ 3 = 80,000\n• รางวัลที่ 4 = 40,000 · รางวัลที่ 5 = 20,000\n• ข้างเคียงที่ 1 = 100,000 · เลขหน้า/ท้าย 3 ตัว = 4,000 · ท้าย 2 ตัว = 2,000`;
+async function sendChat(text){if(!text.trim()||S.chatBusy)return;if(!S.groqKey){appendBubble('sys','<svg width="13" height="13" style="vertical-align:-2px"><use href="#ic-warn"/></svg> กรุณาตั้งค่า Groq API Key ก่อน — กดปุ่ม "API Key" หรือ ⚙️');scrollChat();return;}const ta=document.getElementById('chat-ta');if(ta){ta.value='';ta.style.height='auto';}S.chatHistory.push({role:'user',content:text});appendBubble('user',text);S.chatBusy=true;const btn=document.getElementById('send-btn');if(btn)btn.disabled=true;showTyping();try{const res=await fetch(CFG.GROQ_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${S.groqKey}`},body:JSON.stringify({model:CFG.GROQ_MODEL,max_tokens:1024,temperature:0.7,messages:[{role:'system',content:SYSTEM_PROMPT},...S.chatHistory]})});removeTyping();if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error(err?.error?.message||`HTTP ${res.status}`);}const data=await res.json();const reply=data?.choices?.[0]?.message?.content;if(!reply)throw new Error('ไม่ได้รับข้อมูลจาก AI');S.chatHistory.push({role:'assistant',content:reply});appendBubble('ai',reply);localStorage.setItem(CFG.LS_CHAT,JSON.stringify(S.chatHistory.slice(-40)));}catch(e){removeTyping();S.chatHistory.pop();appendBubble('sys',`ข้อผิดพลาด: ${esc(e.message)}`);}S.chatBusy=false;if(btn)btn.disabled=false;scrollChat();}
 
-  function showTyping() {
-    removeTyping();
-    const list = document.getElementById('msgs-list');
-    if (!list) return;
-    const el = document.createElement('div');
-    el.id = 'typing-el';
-    el.className = 'msg ai';
-    el.innerHTML = `
-      <div class="avatar">AI</div>
-      <div class="bubble" style="padding:12px 14px">
-        <div class="typing"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span></div>
-      </div>`;
-    list.appendChild(el);
-    scrollChat();
-  }
-
-  function removeTyping() {
-    const el = document.getElementById('typing-el');
-    if (el) el.remove();
-  }
-
-  function scrollChat() {
-    const el = document.getElementById('chat-msgs');
-    if (el) requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; });
-  }
-
-  /* ============================================================
-     AI CHAT – SEND
-     ============================================================ */
-  const SYSTEM_PROMPT = `คุณคือผู้ช่วย AI ที่เชี่ยวชาญเรื่องสลากกินแบ่งรัฐบาลไทย
-ตอบเป็นภาษาไทยเสมอ กระชับ ตรงประเด็น ไม่ฟุ้ม
-อย่าแต่งตัวเลขผลรางวัลเอง ถ้าถามผลล่าสุดให้บอกดูได้จากแท็บ "หวยไทย"
-
-ข้อมูลที่รู้:
-• สลากออกวันที่ 1 และ 16 ของทุกเดือน
-• รางวัลที่ 1  = 6,000,000 บาท (1 ใบ, 6 หลัก)
-• รางวัลที่ 2  = 200,000 บาท (5 ใบ)
-• รางวัลที่ 3  = 80,000 บาท (10 ใบ)
-• รางวัลที่ 4  = 40,000 บาท (50 ใบ)
-• รางวัลที่ 5  = 20,000 บาท (100 ใบ)
-• ข้างเคียงที่ 1 = 100,000 บาท (2 ใบ – เลขก่อนหน้าและถัดไปของรางวัลที่ 1)
-• เลขหน้า 3 ตัว = 4,000 บาท (10 ชุด)
-• เลขท้าย 3 ตัว = 4,000 บาท (10 ชุด)
-• เลขท้าย 2 ตัว = 2,000 บาท (10 ชุด)`;
-
-  async function sendChat(text) {
-    if (!text.trim() || S.chatBusy) return;
-
-    if (!S.groqKey) {
-      appendBubble('sys', '⚠️ กรุณาตั้งค่า Groq API Key ก่อน<br>กดปุ่ม ⚙️ หรือ 🔑 ด้านบน');
-      scrollChat();
-      return;
-    }
-
-    const ta = document.getElementById('chat-ta');
-    if (ta) { ta.value = ''; ta.style.height = 'auto'; }
-
-    S.chatHistory.push({ role: 'user', content: text });
-    appendBubble('user', text);
-
-    S.chatBusy = true;
-    const btn = document.getElementById('send-btn');
-    if (btn) btn.disabled = true;
-    showTyping();
-
-    try {
-      const res = await fetch(CFG.GROQ_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${S.groqKey}`,
-        },
-        body: JSON.stringify({
-          model:       CFG.GROQ_MODEL,
-          max_tokens:  1024,
-          temperature: 0.7,
-          messages: [
-            { role: 'system', content: SYSTEM_PROMPT },
-            ...S.chatHistory,
-          ],
-        }),
+/* ════ APP ════ */
+const App={
+  switchTab(tab){
+    S.tab=tab;
+    // Update panels
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id===`panel-${tab}`));
+    // Scroll to top
+    const content=document.getElementById('main-content');
+    if(content){content.scrollTop=0;}
+    // Update header logo
+    updateHeader(tab);
+    // Track recent tabs
+    _pushRecentTab(tab);
+    // Show/hide FAB
+    const fab=document.getElementById('gai-fab');
+    if(fab)fab.classList.toggle('hidden',tab==='chat');
+    // Chat mode
+    const contentEl=document.getElementById('main-content');
+    if(contentEl)contentEl.classList.toggle('chat-mode',tab==='chat');
+    // Load module
+    if(tab==='home')HomeModule.render();
+    if(tab==='finance')FinanceModule.loadIfNeeded();
+    if(tab==='weather')WeatherModule.loadIfNeeded();
+    if(tab==='daily')DailyModule.load();
+    if(tab==='chat'){setTimeout(()=>{renderChatFromState();scrollChat();},30);const badge=document.getElementById('chat-model-badge');if(badge)badge.textContent=CFG.GROQ_MODEL;}
+    if(tab==='history')renderHistory();
+    if(tab==='lao'&&S.laoStatus==='idle')loadLao();
+    try{localStorage.setItem(NEW_CFG.LS_LAST_TAB,tab);}catch(_){}
+  },
+  goHome(){this.switchTab('home');},
+  loadThaiDate(iso,isLatest){S.selectedThaiDate=isLatest?null:iso;fetchLottery(isLatest?null:iso);},
+  doSearch(){const inp=document.getElementById('search-inp');const val=inp?inp.value.trim():S.searchVal.trim();if(!val)return;S.searchVal=val;S.searchResult=checkNumber(val);const el=document.getElementById('search-result');if(el)el.innerHTML=tplResult(S.searchResult);if(S.searchResult?.ok){const entry={num:val,date:S.lottery?.dateTH||'-',ts:Date.now(),won:S.searchResult.won};S.searchHistory=[entry,...S.searchHistory.filter(h=>!(h.num===val&&h.date===entry.date))].slice(0,60);localStorage.setItem(CFG.LS_HISTORY,JSON.stringify(S.searchHistory));renderHistory();}const el2=document.getElementById('search-result');if(el2)el2.scrollIntoView({behavior:'smooth',block:'nearest'});},
+  jumpTo(id){
+  const el = document.getElementById(id);
+  if(el){
+    const content = document.getElementById('main-content');
+    if(content){
+      // เลื่อนให้หัวข้ออยู่ห่างจากขอบบน 20px (ไม่โดน Header ทับ)
+      content.scrollTo({
+        top: el.offsetTop - 20,
+        behavior: 'smooth'
       });
-
-      removeTyping();
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err?.error?.message || `HTTP ${res.status}`);
-      }
-
-      const data  = await res.json();
-      const reply = data?.choices?.[0]?.message?.content;
-      if (!reply) throw new Error('ไม่ได้รับข้อมูลจาก AI');
-
-      S.chatHistory.push({ role: 'assistant', content: reply });
-      appendBubble('ai', reply);
-      localStorage.setItem(CFG.LS_CHAT, JSON.stringify(S.chatHistory.slice(-40)));
-
-    } catch(e) {
-      removeTyping();
-      console.warn('[Groq]', e.message);
-      S.chatHistory.pop(); // rollback user msg
-      appendBubble('sys', `❌ เกิดข้อผิดพลาด: ${esc(e.message)}`);
     }
-
-    S.chatBusy = false;
-    if (btn) btn.disabled = false;
-    scrollChat();
   }
+},
+  jumpToTarget(prizeId){const el=document.getElementById(`target-${prizeId}`);if(el){const content=document.getElementById('main-content');if(content){const panelTop=document.getElementById('panel-thai')?.offsetTop||0;content.scrollTop=el.offsetTop-panelTop-70;}else el.scrollIntoView({behavior:'smooth',block:'start'});}},
+  recheck(num){S.searchVal=num;this.switchTab('thai');setTimeout(()=>{const inp=document.getElementById('search-inp');if(inp){inp.value=num;this.doSearch();}},90);},
+  clearHistory(){S.searchHistory=[];localStorage.removeItem(CFG.LS_HISTORY);renderHistory();},
+  send(){sendChat(document.getElementById('chat-ta')?.value.trim()||'');},
+  suggest(text){const ta=document.getElementById('chat-ta');if(ta){ta.value=text;App.taResize(ta);}sendChat(text);},
+  clearChat(){S.chatHistory=[];localStorage.removeItem(CFG.LS_CHAT);const list=document.getElementById('msgs-list');const empty=document.getElementById('chat-empty');if(list)list.innerHTML='';if(empty)empty.style.display='';},
+  chatKeydown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();App.send();}},
+  taResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px';},
+  showSettings(){const bg=document.getElementById('settings-bg'),inp=document.getElementById('key-input');if(bg)bg.style.display='flex';if(inp)inp.value=S.groqKey?'·'.repeat(24):'';document.body.style.overflow='hidden';document.querySelectorAll('.theme-opt').forEach(b=>b.classList.toggle('active',b.dataset.themeOpt===S.theme));const locEl=document.getElementById('settings-location-display');if(locEl&&WeatherModule.location){const l=WeatherModule.location;locEl.textContent=l.name==='ตำแหน่งของคุณ'?`${l.lat.toFixed(4)}, ${l.lon.toFixed(4)}`:`ค่าเริ่มต้น: ${l.name}`;}},
+  hideSettings(){const bg=document.getElementById('settings-bg');if(bg)bg.style.display='none';document.body.style.overflow='';},
+  settingsBgClick(e){if(e.target===document.getElementById('settings-bg'))App.hideSettings();},
+  setTheme(t){applyTheme(t);},
+  saveKey(){const val=document.getElementById('key-input')?.value.trim();if(val&&!val.startsWith('·')){S.groqKey=val;localStorage.setItem(CFG.LS_KEY,val);}App.hideSettings();},
+  clearCaches(){['salak_finance_cache','salak_weather_cache','salak_daily_ai'].forEach(k=>localStorage.removeItem(k));FinanceModule.status='idle';FinanceModule.gold=null;FinanceModule.oil=null;WeatherModule.status='idle';WeatherModule.current=null;WeatherModule.forecast=null;WeatherModule.aqi=null;DailyModule.aiResult=null;App.hideSettings();if(S.tab==='finance')FinanceModule.render();else if(S.tab==='weather')WeatherModule.render();else if(S.tab==='daily')DailyModule.render();HomeModule.render();alert('ล้าง cache เรียบร้อยแล้ว');},
+  resetAllChats(){S.chatHistory=[];['salak_chat_history','salak_mod_chats','salak_daily_ai'].forEach(k=>localStorage.removeItem(k));ModuleAI.histories={};DailyModule.aiResult=null;const list=document.getElementById('msgs-list'),empty=document.getElementById('chat-empty');if(list)list.innerHTML='';if(empty)empty.style.display='';App.hideSettings();alert('รีเซ็ตแชท AI ทั้งหมดแล้ว');}
+};
 
-  /* ============================================================
-     APP PUBLIC API
-     ============================================================ */
-  const App = {
+/* ════ UTILS ════ */
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/\n/g,'<br>');}
+function markdownLite(h){return h.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>');}
+function money(v){if(!v)return '—';return Number(v).toLocaleString('th-TH')+' บาท';}
+function ago(ts){const m=Math.floor((Date.now()-ts)/60000);if(m<1)return 'เมื่อสักครู่';if(m<60)return `${m} นาทีที่แล้ว`;const h=Math.floor(m/60);if(h<24)return `${h} ชม.ที่แล้ว`;return `${Math.floor(h/24)} วันที่แล้ว`;}
 
-    switchTab(tab) {
-      S.tab = tab;
-      document.querySelectorAll('.tab-btn').forEach(b =>
-        b.classList.toggle('active', b.dataset.tab === tab));
-      document.querySelectorAll('.tab-panel').forEach(p =>
-        p.classList.toggle('active', p.id === `panel-${tab}`));
-
-      const content = document.getElementById('main-content');
-      if (content) content.classList.toggle('chat-mode', tab === 'chat');
-
-      if (tab === 'chat') {
-        setTimeout(() => { renderChatFromState(); scrollChat(); }, 30);
-        const badge = document.getElementById('chat-model-badge');
-        if (badge) badge.textContent = CFG.GROQ_MODEL;
-      }
-      if (tab === 'history') renderHistory();
-    },
-
-    doSearch() {
-      const inp = document.getElementById('search-inp');
-      const val = inp ? inp.value.trim() : S.searchVal.trim();
-      if (!val) return;
-
-      S.searchVal    = val;
-      S.searchResult = checkNumber(val);
-
-      // Update result section only (no full re-render flicker)
-      const resel = document.getElementById('search-result');
-      if (resel) resel.innerHTML = tplResult(S.searchResult);
-
-      // Persist history
-      if (S.searchResult.ok) {
-        const entry = {
-          num:  val,
-          date: S.lottery?.dateTH || '-',
-          ts:   Date.now(),
-          won:  S.searchResult.won,
-        };
-        S.searchHistory = [
-          entry,
-          ...S.searchHistory.filter(h => !(h.num === val && h.date === entry.date))
-        ].slice(0, 60);
-        localStorage.setItem(CFG.LS_HISTORY, JSON.stringify(S.searchHistory));
-        renderHistory();
-      }
-
-      // Scroll result into view on mobile
-      const resel2 = document.getElementById('search-result');
-      if (resel2) resel2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    },
-
-    recheck(num) {
-      S.searchVal = num;
-      this.switchTab('thai');
-      setTimeout(() => {
-        const inp = document.getElementById('search-inp');
-        if (inp) { inp.value = num; this.doSearch(); }
-      }, 80);
-    },
-
-    clearHistory() {
-      S.searchHistory = [];
-      localStorage.removeItem(CFG.LS_HISTORY);
-      renderHistory();
-    },
-
-    send() { sendChat(document.getElementById('chat-ta')?.value.trim() || ''); },
-
-    suggest(text) {
-      const ta = document.getElementById('chat-ta');
-      if (ta) { ta.value = text; App.taResize(ta); }
-      sendChat(text);
-    },
-
-    clearChat() {
-      S.chatHistory = [];
-      localStorage.removeItem(CFG.LS_CHAT);
-      const list = document.getElementById('msgs-list');
-      if (list) list.innerHTML = '';
-      const empty = document.getElementById('chat-empty');
-      if (empty) empty.style.display = '';
-    },
-
-    chatKeydown(e) {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); App.send(); }
-    },
-
-    taResize(el) {
-      el.style.height = 'auto';
-      el.style.height = Math.min(el.scrollHeight, 96) + 'px';
-    },
-
-    showSettings() {
-      const modal = document.getElementById('modal-bg');
-      const inp   = document.getElementById('key-input');
-      if (modal) modal.style.display = 'flex';
-      if (inp)   inp.value = S.groqKey ? '•'.repeat(20) : '';
-      document.body.style.overflow = 'hidden';
-    },
-
-    hideSettings() {
-      const modal = document.getElementById('modal-bg');
-      if (modal) modal.style.display = 'none';
-      document.body.style.overflow = '';
-    },
-
-    saveKey() {
-      const val = document.getElementById('key-input')?.value.trim();
-      if (val && !val.startsWith('•')) {
-        S.groqKey = val;
-        localStorage.setItem(CFG.LS_KEY, val);
-      }
-      App.hideSettings();
-    },
-
-    bgClick(e) {
-      if (e.target === document.getElementById('modal-bg')) App.hideSettings();
-    },
-  };
-
-  /* ============================================================
-     UTILS
-     ============================================================ */
-  function esc(s) {
-    return String(s || '')
-      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-      .replace(/"/g,'&quot;').replace(/\n/g,'<br>');
+/* ════ DRAGGABLE FAB ════ */
+function initDraggableFab(){
+  const fab=document.getElementById('gai-fab');
+  if(!fab)return;
+  let dragging=false,hasMoved=false,startX=0,startY=0,originLeft=0,originTop=0;
+  // Restore saved position
+  try{
+    const pos=JSON.parse(localStorage.getItem(NEW_CFG.LS_FAB_POS)||'null');
+    if(pos&&pos.left!=null&&pos.top!=null){
+      fab.style.cssText+=`;left:${pos.left}px;top:${pos.top}px;right:auto;bottom:auto;`;
+    }
+  }catch(_){}
+  function getFabPos(){
+    const r=fab.getBoundingClientRect();
+    return{left:r.left,top:r.top};
   }
+  fab.addEventListener('pointerdown',e=>{
+    if(e.button&&e.button!==0)return;
+    hasMoved=false;
+    dragging=true;
+    fab.setPointerCapture(e.pointerId);
+    const pos=getFabPos();
+    // Switch to absolute left/top if not already
+    if(!fab.style.left||fab.style.left===''){
+      fab.style.right='auto';
+      fab.style.bottom='auto';
+      fab.style.left=pos.left+'px';
+      fab.style.top=pos.top+'px';
+    }
+    originLeft=parseFloat(fab.style.left)||pos.left;
+    originTop=parseFloat(fab.style.top)||pos.top;
+    startX=e.clientX;
+    startY=e.clientY;
+    fab.classList.add('dragging');
+    fab.classList.remove('snap');
+    e.preventDefault();
+  },{passive:false});
+  fab.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    const dx=e.clientX-startX,dy=e.clientY-startY;
+    if(Math.abs(dx)+Math.abs(dy)>4)hasMoved=true;
+    if(!hasMoved)return;
+    const W=window.innerWidth,H=window.innerHeight;
+    const sz=fab.offsetWidth||54;
+    const newL=Math.max(8,Math.min(W-sz-8,originLeft+dx));
+    const newT=Math.max(8,Math.min(H-sz-8,originTop+dy));
+    fab.style.left=newL+'px';
+    fab.style.top=newT+'px';
+  });
+  fab.addEventListener('pointerup',e=>{
+    if(!dragging)return;
+    dragging=false;
+    fab.classList.remove('dragging');
+    fab.classList.add('snap');
+    if(hasMoved){
+      // Snap to nearest edge (left or right)
+      const W=window.innerWidth;
+      const sz=fab.offsetWidth||54;
+      const curL=parseFloat(fab.style.left)||0;
+      const snapL=curL+sz/2<W/2?8:W-sz-8;
+      fab.style.left=snapL+'px';
+      try{localStorage.setItem(NEW_CFG.LS_FAB_POS,JSON.stringify({left:snapL,top:parseFloat(fab.style.top)||100}));}catch(_){}
+    }else{
+      // It's a tap — open AI
+      ModuleAI.open('global');
+    }
+    setTimeout(()=>fab.classList.remove('snap'),300);
+  });
+  fab.addEventListener('lostpointercapture',()=>{dragging=false;fab.classList.remove('dragging');});
+}
 
-  function markdownLite(html) {
-    // basic **bold** and *italic* (after escaping so no XSS)
-    return html
-      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*(.*?)\*/g, '<em>$1</em>');
-  }
-
-  function money(v) {
-    if (!v) return '-';
-    return Number(v).toLocaleString('th-TH') + ' บาท';
-  }
-
-  function thaiDate(s) {
-    if (!s) return 'ไม่ทราบวันที่';
-    try {
-      const d = new Date(s);
-      if (isNaN(d)) return s;
-      const M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.',
-                 'ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-      return `${d.getDate()} ${M[d.getMonth()]} ${d.getFullYear() + 543}`;
-    } catch { return s; }
-  }
-
-  function ago(ts) {
-    const m = Math.floor((Date.now() - ts) / 60000);
-    if (m < 1)  return 'เมื่อสักครู่';
-    if (m < 60) return `${m} นาทีที่แล้ว`;
-    const h = Math.floor(m / 60);
-    if (h < 24) return `${h} ชม.ที่แล้ว`;
-    return `${Math.floor(h/24)} วันที่แล้ว`;
-  }
-
-  /* ============================================================
-     INIT
-     ============================================================ */
-  function init() {
-    // Load persisted data
-    S.groqKey = localStorage.getItem(CFG.LS_KEY) || '';
-    try { S.searchHistory = JSON.parse(localStorage.getItem(CFG.LS_HISTORY) || '[]'); } catch { S.searchHistory = []; }
-    try { S.chatHistory   = JSON.parse(localStorage.getItem(CFG.LS_CHAT)    || '[]'); } catch { S.chatHistory   = []; }
-
-    // Initial renders
-    renderHistory();
-
-    // Fetch lottery data
-    fetchLottery();
-  }
-
-  document.addEventListener('DOMContentLoaded', init);
-  </script>
+/* ════ INIT ════ */
+function init(){
+  S.groqKey=localStorage.getItem(CFG.LS_KEY)||'';
+  S.theme=localStorage.getItem(CFG.LS_THEME)||'auto';
+  try{S.searchHistory=JSON.parse(localStorage.getItem(CFG.LS_HISTORY)||'[]');}catch{S.searchHistory=[];}
+  try{S.chatHistory=JSON.parse(localStorage.getItem(CFG.LS_CHAT)||'[]');}catch{S.chatHistory=[];}
+  _loadRecentTabs();
+  ModuleAI.loadHistories();
+  try{const loc=JSON.parse(localStorage.getItem('salak_location')||'null');if(loc)WeatherModule.location=loc;}catch{}
+  try{DailyModule.aiResult=JSON.parse(localStorage.getItem('salak_daily_ai')||'null');}catch{}
+  applyTheme(S.theme);
+  updateHeader('home');
+  renderHistory();
+  renderLao();
+  fetchLottery(null);
+  HomeModule.render();
+  FinanceModule.loadIfNeeded();
+  WeatherModule.loadIfNeeded();
+  initDraggableFab();
+  const lastTab=localStorage.getItem(NEW_CFG.LS_LAST_TAB)||'home';
+  if(lastTab!=='home')setTimeout(()=>App.switchTab(lastTab),50);
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
 </body>
 </html>
